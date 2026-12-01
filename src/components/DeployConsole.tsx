@@ -4,6 +4,15 @@ interface Props {
   onBack: () => void;
 }
 
+type DeployRelease = {
+  releaseId: string;
+  project?: string;
+  label?: string;
+  artifactSha256: string;
+  createdAt: string;
+  state?: string;
+};
+
 type DeployStatus = {
   engine?: string;
   mode?: string;
@@ -23,21 +32,26 @@ const gates = [
 export default function DeployConsole({ onBack }: Props) {
   const endpoint = (import.meta.env.VITE_TGG_DEPLOY_URL || '').replace(/\/$/, '');
   const [status, setStatus] = useState<DeployStatus | null>(null);
+  const [releases, setReleases] = useState<DeployRelease[]>([]);
   const [connection, setConnection] = useState<'unconfigured' | 'connecting' | 'online' | 'offline'>('unconfigured');
   const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
-    if (!endpoint) { setConnection('unconfigured'); setStatus(null); return; }
+    if (!endpoint) { setConnection('unconfigured'); setStatus(null); setReleases([]); return; }
     let active = true;
     const check = async () => {
       try {
         setConnection('connecting');
-        const response = await fetch(endpoint + '/v1/status', { cache: 'no-store', mode: 'cors' });
-        if (!response.ok) throw new Error('TGG Deploy returned ' + response.status);
+        const [response, releaseResponse] = await Promise.all([
+          fetch(endpoint + '/v1/status', { cache: 'no-store', mode: 'cors' }),
+          fetch(endpoint + '/v1/releases', { cache: 'no-store', mode: 'cors' })
+        ]);
+        if (!response.ok || !releaseResponse.ok) throw new Error('TGG Deploy returned an unsuccessful status');
         const value = await response.json() as DeployStatus;
-        if (active) { setStatus(value); setConnection('online'); }
+        const releaseValue = await releaseResponse.json() as { releases?: DeployRelease[] };
+        if (active) { setStatus(value); setReleases(releaseValue.releases || []); setConnection('online'); }
       } catch {
-        if (active) { setStatus(null); setConnection('offline'); }
+        if (active) { setStatus(null); setReleases([]); setConnection('offline'); }
       }
     };
     void check();
@@ -63,6 +77,25 @@ export default function DeployConsole({ onBack }: Props) {
         <span className={`hub-live-state ${connection}`}>{connection === 'online' ? 'CONNECTED' : connection === 'connecting' ? 'CHECKING' : connection === 'offline' ? 'OFFLINE' : 'NOT CONFIGURED'}</span>
       </section>
       <button type="button" className="control-secondary hub-refresh" onClick={() => setRefresh((value) => value + 1)}>Refresh live status</button>
+
+      <section className="hub-panel deploy-history">
+        <div className="control-section-head">
+          <div><span className="control-eyebrow">RELEASE STORE</span><h2>Recent deployments</h2></div>
+          <span className="hub-status">{releases.length} shown</span>
+        </div>
+        {connection === 'online' && releases.length > 0 ? (
+          <div className="deploy-release-list">
+            {releases.slice(0, 5).map((release) => (
+              <article className="deploy-release-row" key={release.releaseId}>
+                <div><strong>{release.project || 'TGG project'} · {release.label || 'release'}</strong><span>{release.releaseId}</span><small>{new Date(release.createdAt).toLocaleString()}</small></div>
+                <span className="hub-status">{release.state || 'STORED'}</span>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p>{connection === 'online' ? 'No releases have been published to this TGG host yet.' : 'Release history appears when the TGG Native Deploy endpoint is connected.'}</p>
+        )}
+      </section>
 
       <section className="deploy-gates">
         {gates.map((gate) => (
