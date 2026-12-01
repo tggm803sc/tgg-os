@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 interface Props {
   onOpenDeploy: () => void;
-  onOpenSnap: () => void;
+  onBack: () => void;
 }
 
 const modules = [
@@ -16,11 +16,11 @@ function Panel({ children, className = '' }: { children: ReactNode; className?: 
   return <section className={`hub-panel ${className}`}>{children}</section>;
 }
 
-export default function Hub({ onOpenDeploy, onOpenSnap }: Props) {
+export default function Hub({ onOpenDeploy, onBack }: Props) {
   return (
     <main className="control-screen">
       <header className="control-header">
-        <button type="button" className="control-back" onClick={onOpenSnap}>← TGG OS</button>
+        <button type="button" className="control-back" onClick={onBack}>← TGG OS</button>
         <span className="control-eyebrow">TGG PLATFORM</span>
         <h1>TGG Hub</h1>
         <p>One command center for the entire TGG ecosystem.</p>
