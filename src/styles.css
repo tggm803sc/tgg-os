@@ -2604,3 +2604,10 @@ img {
 .deploy-release-row strong { font-size: 12px; }
 .deploy-release-row span, .deploy-release-row small { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
 .deploy-release-row .hub-status { flex: 0 0 auto; color: #a8d7b6; }
+
+.deploy-project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.deploy-project-card { display: grid; gap: 5px; min-width: 0; padding: 12px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); color: var(--text); cursor: pointer; }
+.deploy-project-card.is-active { border-color: var(--yellow); background: rgba(255,252,0,.07); }
+.deploy-project-card strong { font-size: 12px; overflow-wrap: anywhere; }
+.deploy-project-card span, .deploy-project-card small { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+@media (max-width: 360px) { .deploy-project-grid { grid-template-columns: 1fr; } }
