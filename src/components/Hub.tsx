@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 interface Props {
   onOpenDeploy: () => void;
@@ -16,7 +16,41 @@ function Panel({ children, className = '' }: { children: ReactNode; className?: 
   return <section className={`hub-panel ${className}`}>{children}</section>;
 }
 
+type DeployStatus = {
+  engine?: string;
+  mode?: string;
+  current?: { releaseId?: string; artifactSha256?: string; state?: string } | null;
+  releaseCount?: number;
+};
+
 export default function Hub({ onOpenDeploy, onBack }: Props) {
+  const endpoint = (import.meta.env.VITE_TGG_DEPLOY_URL || '').replace(/\/$/, '');
+  const [deployStatus, setDeployStatus] = useState<DeployStatus | null>(null);
+  const [connection, setConnection] = useState<'unconfigured' | 'connecting' | 'online' | 'offline'>('unconfigured');
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    if (!endpoint) {
+      setConnection('unconfigured');
+      setDeployStatus(null);
+      return;
+    }
+    let active = true;
+    const check = async () => {
+      try {
+        setConnection('connecting');
+        const response = await fetch(endpoint + '/v1/status', { cache: 'no-store', mode: 'cors' });
+        if (!response.ok) throw new Error('TGG Deploy returned ' + response.status);
+        const value = await response.json() as DeployStatus;
+        if (active) { setDeployStatus(value); setConnection('online'); }
+      } catch {
+        if (active) { setDeployStatus(null); setConnection('offline'); }
+      }
+    };
+    void check();
+    const timer = window.setInterval(() => { void check(); }, 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [endpoint, refresh]);
   return (
     <main className="control-screen">
       <header className="control-header">
@@ -31,6 +65,23 @@ export default function Hub({ onOpenDeploy, onBack }: Props) {
         <h2>Build it here. Ship it through TGG.</h2>
         <p>TGG Source, Projects, CI and Deploy are being connected as one owned workflow. Existing project code stays in its own repository and release boundary.</p>
         <button type="button" className="control-primary" onClick={onOpenDeploy}>Open TGG Deploy <span>↗</span></button>
+      </Panel>
+
+      <Panel className="hub-live-panel">
+        <div className="control-section-head">
+          <div><span className="control-eyebrow">NATIVE RUNTIME</span><h2>TGG Deploy connection</h2></div>
+          <span className={`hub-live-state ${connection}`}>{connection === 'online' ? 'CONNECTED' : connection === 'connecting' ? 'CHECKING' : connection === 'offline' ? 'OFFLINE' : 'NOT CONFIGURED'}</span>
+        </div>
+        {connection === 'online' && deployStatus ? (
+          <div className="hub-live-details">
+            <strong>{deployStatus.engine || 'TGG Native Deploy'}</strong>
+            <span>{deployStatus.current?.releaseId || 'No release published yet'}</span>
+            <span>{deployStatus.releaseCount ?? 0} recorded releases · {deployStatus.mode || 'self-hosted'}</span>
+          </div>
+        ) : (
+          <p>{connection === 'offline' ? 'The configured TGG Deploy endpoint did not respond. Check that the host is running and allows this Hub origin.' : connection === 'unconfigured' ? 'Set VITE_TGG_DEPLOY_URL in the Hub build environment to connect your private TGG Deploy host.' : 'Checking the configured TGG Native Deploy endpoint.'}</p>
+        )}
+        <button type="button" className="control-secondary hub-refresh" onClick={() => setRefresh((value) => value + 1)}>Refresh connection</button>
       </Panel>
 
       <div className="hub-grid">

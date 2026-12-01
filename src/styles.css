@@ -2582,3 +2582,15 @@ img {
   .deploy-summary { display: block; }
   .deploy-state { display: inline-flex; margin-top: 12px; }
 }
+
+
+/* TGG Deploy live connection */
+.hub-live-panel { margin: 12px 0; }
+.hub-live-state { flex: 0 0 auto; padding: 7px 9px; border-radius: 8px; font-size: 9px; font-weight: 900; letter-spacing: .08em; }
+.hub-live-state.online { color: #a8d7b6; background: rgba(70,190,115,.12); }
+.hub-live-state.connecting { color: #ffc77a; background: rgba(255,190,90,.12); }
+.hub-live-state.offline, .hub-live-state.unconfigured { color: #b6b6c2; background: rgba(255,255,255,.07); }
+.hub-live-details { display: grid; gap: 6px; margin-top: 12px; }
+.hub-live-details strong { font-size: 14px; }
+.hub-live-details span { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.hub-refresh { width: 100%; margin-top: 12px; cursor: pointer; background: transparent; }
