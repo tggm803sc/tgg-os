@@ -13,6 +13,8 @@ import Thread from './components/Thread';
 import SnapViewer from './components/SnapViewer';
 import Profile from './components/Profile';
 import Os from './components/Os';
+import Hub from './components/Hub';
+import DeployConsole from './components/DeployConsole';
 import { CameraIcon, ChatIcon, ProfileIcon, StoriesIcon } from './components/icons';
 
 type Tab = 'stories' | 'chat' | 'camera' | 'profile';
@@ -39,7 +41,7 @@ const CREW_SNAPS = ['BOOTH 3', 'TAKE 47', 'SOUNDCHECK', 'THE BUS', 'ON STAGE', '
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState() ?? seedState());
-  const [screen, setScreen] = useState<'os' | 'snap'>('os');
+  const [screen, setScreen] = useState<'os' | 'snap' | 'hub' | 'deploy'>('os');
   const [tab, setTab] = useState<Tab>('stories');
   const [draft, setDraft] = useState<string | null>(null);
   const [viewerSnapId, setViewerSnapId] = useState<string | null>(null);
@@ -318,10 +320,15 @@ export default function App() {
         {screen === 'os' ? (
           <Os
             onOpenSnap={() => setScreen('snap')}
+            onOpenHub={() => setScreen('hub')}
             streak={state.me.streakBest}
             snapsSent={state.me.snapsSent}
             crew={state.friends.length}
           />
+        ) : screen === 'hub' ? (
+          <Hub onOpenDeploy={() => setScreen('deploy')} onOpenSnap={() => setScreen('snap')} />
+        ) : screen === 'deploy' ? (
+          <DeployConsole onBack={() => setScreen('hub')} />
         ) : (
           <>
             <div className="os-chrome">

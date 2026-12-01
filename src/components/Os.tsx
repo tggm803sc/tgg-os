@@ -13,12 +13,13 @@ import {
 
 interface Props {
   onOpenSnap: () => void;
+  onOpenHub: () => void;
   streak: number;
   snapsSent: number;
   crew: number;
 }
 
-export default function Os({ onOpenSnap, streak, snapsSent, crew }: Props) {
+export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: Props) {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -47,8 +48,12 @@ export default function Os({ onOpenSnap, streak, snapsSent, crew }: Props) {
             Whole industry.
           </h1>
           <p className="os-sub">
-            Snap runs inside the OS. Every other TGG app launches from here in a new tab.
+            Your TGG front door for creative tools, games, projects and production.
           </p>
+          <button type="button" className="os-hub-launch" onClick={onOpenHub}>
+            <span><b>TGG HUB</b><small>Command center · projects · deployments</small></span>
+            <strong>Open Hub ↗</strong>
+          </button>
         </div>
 
         <div className="os-grid">
