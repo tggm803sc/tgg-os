@@ -326,7 +326,7 @@ export default function App() {
             crew={state.friends.length}
           />
         ) : screen === 'hub' ? (
-          <Hub onOpenDeploy={() => setScreen('deploy')} onBack={() => setScreen('os')} />
+          <Hub onOpenDeploy={() => setScreen('deploy')} onBack={() => setScreen('os')} onOpenSnap={() => setScreen('snap')} />
         ) : screen === 'deploy' ? (
           <DeployConsole onBack={() => setScreen('hub')} />
         ) : (

@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { SUITE_APPS, statusLabel } from '../suite';
 
 interface Props {
   onOpenDeploy: () => void;
   onBack: () => void;
+  onOpenSnap: () => void;
 }
 
 const modules = [
@@ -23,11 +25,14 @@ type DeployStatus = {
   releaseCount?: number;
 };
 
-export default function Hub({ onOpenDeploy, onBack }: Props) {
+export default function Hub({ onOpenDeploy, onBack, onOpenSnap }: Props) {
   const endpoint = (import.meta.env.VITE_TGG_DEPLOY_URL || '').replace(/\/$/, '');
   const [deployStatus, setDeployStatus] = useState<DeployStatus | null>(null);
   const [connection, setConnection] = useState<'unconfigured' | 'connecting' | 'online' | 'offline'>('unconfigured');
   const [refresh, setRefresh] = useState(0);
+  const [appQuery, setAppQuery] = useState('');
+  const query = appQuery.trim().toLowerCase();
+  const apps = SUITE_APPS.filter((app) => `${app.name} ${app.tag} ${app.blurb}`.toLowerCase().includes(query));
 
   useEffect(() => {
     if (!endpoint) {
@@ -82,6 +87,28 @@ export default function Hub({ onOpenDeploy, onBack }: Props) {
           <p>{connection === 'offline' ? 'The configured TGG Deploy endpoint did not respond. Check that the host is running and allows this Hub origin.' : connection === 'unconfigured' ? 'Set VITE_TGG_DEPLOY_URL in the Hub build environment to connect your private TGG Deploy host.' : 'Checking the configured TGG Native Deploy endpoint.'}</p>
         )}
         <button type="button" className="control-secondary hub-refresh" onClick={() => setRefresh((value) => value + 1)}>Refresh connection</button>
+      </Panel>
+
+      <Panel>
+        <div className="control-section-head">
+          <h2>TGG apps</h2>
+        </div>
+        <label className="hub-app-search" htmlFor="hub-app-search">Search apps</label>
+        <input id="hub-app-search" className="hub-app-search-input" type="search" value={appQuery}
+          onChange={(event) => setAppQuery(event.currentTarget.value)} />
+        <div className="hub-links">
+          {apps.map((app) => {
+            const label = <><span>{app.icon} {app.name}</span><span>{statusLabel(app.status)}</span></>;
+            if (app.status === 'in-os') {
+              return <button key={app.name} type="button" className="control-secondary" onClick={onOpenSnap}>{label}</button>;
+            }
+            if (app.status === 'offline' || !app.url) {
+              return <span key={app.name} className="control-secondary hub-app-unavailable">{label}</span>;
+            }
+            return <a key={app.name} href={app.url} target="_blank" rel="noreferrer">{label}</a>;
+          })}
+        </div>
+        {apps.length === 0 && <p role="status">No apps match your search.</p>}
       </Panel>
 
       <div className="hub-grid">
