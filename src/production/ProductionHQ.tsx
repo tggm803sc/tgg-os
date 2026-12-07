@@ -6,7 +6,22 @@ import './production.css';
 
 const root = 'https://github.com/tggm803sc/';
 const storageKey = 'tgg.hq.operator-registry.v1';
-type Evidence = typeof baseline;
+type Evidence = {
+  checkedAt: string;
+  errors: string[];
+  pulls: {
+    repository: string; number: number; department: number; dependsOn: string[]; lane: string;
+    title: string; url: string; head: string; state: string; mergeable: boolean | null;
+    draft: boolean; owner: string; files: string[];
+    runs: { name: string; status: string; url: string }[];
+  }[];
+  endpoints: { name: string; url: string; status: number }[];
+  activity: {
+    repository: string;
+    commits: { sha: string; title: string; url: string }[];
+    issues: { number: number; title: string; url: string; state: string; owner: string; body: string }[];
+  }[];
+};
 type Roster = {
   repositories: { name: string; visibility: string; branch: string; url: string }[];
   privateReadiness: { title: string; gates: string[] }[];
@@ -172,7 +187,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
             {pull.draft ? ' · Draft' : ''}{pull.mergeable === false ? ' · Merge conflict' : ''}
             {' · '}{pull.owner || 'Owner unconfirmed'} · {pull.lane}
           </p>
-          {pull.dependsOn.length > 0 && <p>Integrate after {pull.dependsOn.join(', ')} · {waitingFor(pull.dependsOn).length ? 'Waiting' : 'Dependencies merged'}</p>}
+          {pull.state === 'open' && pull.dependsOn.length > 0 && <p>Integrate after {pull.dependsOn.join(', ')} · {waitingFor(pull.dependsOn).length ? 'Waiting' : 'Dependencies merged'}</p>}
           {pull.runs.length === 0 ? <p>No exact-head results available.</p> : <ul>{pull.runs.map((run) => <li key={run.url}><a href={run.url}>{run.name}</a> · {run.status}</li>)}</ul>}
           <p>Changed paths ({pull.files.length})</p><ul>{pull.files.map((file) => <li key={file}>{file}</li>)}</ul>
         </details>)}
