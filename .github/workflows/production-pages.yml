@@ -29,11 +29,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
       - run: node --test test/production.test.mjs
       - run: node scripts/production-evidence.mjs
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: npm run typecheck
       - run: npm run build -- --base=./
       - run: test -s dist/index.html && test -s dist/production-evidence.json
       - uses: actions/upload-pages-artifact@v4

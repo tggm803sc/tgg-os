@@ -38,3 +38,13 @@ without exposing browser credentials. Local development serves the checked-in au
 refresh it outside GitHub Actions, run `node scripts/production-evidence.mjs /tmp/production-evidence.json`
 with locally configured GitHub credentials if required for rate limits. Keep operator files
 outside this public repository.
+
+### Phase 2 browser acceptance
+
+Verified local production build of the merged OS HQ app (source tree from PR #22,
+merged as `07d984a`) in headless Chromium at 390 × 844 on December 7, 2026.
+Passed Hub navigation, all 12 department choices, task and release issue display,
+issue URL preparation, import of 26 operator records, reload persistence and
+horizontal layout. No page exceptions were reported. Physical Android acceptance
+remains pending. The main CI run is 47921976646, and the official Pages deployment
+is blocked at 47921976682 by the repository Pages configuration.

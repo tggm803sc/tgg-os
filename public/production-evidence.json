@@ -176,7 +176,7 @@
       "title": "feat(world): Reality Engine 2027 — real architecture, vegetation and wet-road layer",
       "url": "https://github.com/tggm803sc/tggm/pull/287",
       "head": "de9ac9029516d58fdfd55f26e1c4253a0dcd4283",
-      "state": "open",
+      "state": "merged",
       "mergeable": true,
       "draft": false,
       "owner": "",
@@ -443,7 +443,7 @@
         },
         {
           "name": "TGG World App Check",
-          "status": "in_progress",
+          "status": "success",
           "url": "https://github.com/tggm803sc/tggm/actions/runs/47920522607"
         },
         {
@@ -467,7 +467,7 @@
       "title": "Repair production smoke for current New Life menu",
       "url": "https://github.com/tggm803sc/tggm/pull/268",
       "head": "36aeb4843e75d9bde8d3b834f4ebeb4181542ff7",
-      "state": "open",
+      "state": "closed",
       "mergeable": false,
       "draft": false,
       "owner": "",
@@ -516,7 +516,7 @@
       "title": "feat(os): reopen where you left off, and keep the clock honest",
       "url": "https://github.com/tggm803sc/tgg-os/pull/10",
       "head": "4a8ca326fb46bf714cd77a9158844fe10fb44de3",
-      "state": "open",
+      "state": "closed",
       "mergeable": false,
       "draft": false,
       "owner": "",
