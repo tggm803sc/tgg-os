@@ -23,11 +23,22 @@ export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: P
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(id);
+    let timeout = 0;
+    const tick = () => {
+      window.clearTimeout(timeout);
+      setNow(new Date());
+      timeout = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
+    };
+    tick();
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, []);
 
   const clock = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const today = now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
 
   return (
     <section className="os">
@@ -36,7 +47,7 @@ export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: P
           <span className="brand-dot" />
           TGG OS
         </span>
-        <span className="os-clock">{clock}</span>
+        <span className="os-clock" title={today}>{clock}</span>
       </header>
 
       <div className="os-scroll">

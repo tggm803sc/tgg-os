@@ -25,11 +25,11 @@ export const SUITE_APPS: SuiteApp[] = [
   },
   {
     name: 'TGG World',
-    blurb: 'Open-world music-industry game, Act I.',
+    blurb: 'Official TGG World 2027 browser game.',
     tag: 'Game',
     icon: '🎮',
     tint: '#7cffb2',
-    url: 'https://site-06b1aca5210f4581b3dbed8a0d482c87.freebuff.page',
+    url: 'https://tggm803sc.github.io/tggm/world/world.html',
     status: 'live',
   },
   {
@@ -58,7 +58,7 @@ export const SUITE_APPS: SuiteApp[] = [
     icon: '🎬',
     tint: '#ff4d8d',
     url: 'https://site-db99a68e0ff74fa8b1dd92c222aa2ca8.freebuff.page',
-    status: 'live',
+    status: 'offline',
   },
   {
     name: 'TGG Suno',
@@ -94,7 +94,7 @@ export const SUITE_APPS: SuiteApp[] = [
     icon: '\u{1F4B5}',
     tint: '#c8ff3d',
     url: 'https://site-fa61cbe050024fc2bc4c3f33a1e32323.freebuff.page',
-    status: 'live',
+    status: 'offline',
   },
   {
     name: 'TGG Store',
@@ -103,6 +103,15 @@ export const SUITE_APPS: SuiteApp[] = [
     icon: '\u{1F6CD}\u{FE0F}',
     tint: '#c8ff3d',
     url: 'https://site-fa61cbe050024fc2bc4c3f33a1e32323.freebuff.page/store',
+    status: 'offline',
+  },
+  {
+    name: 'Tru Go Getta Mixtapes',
+    blurb: 'Official Mixtape Catalog.',
+    tag: 'Catalog',
+    icon: '♫',
+    tint: '#b39dff',
+    url: 'https://trugogettamixtapes.blogspot.com/p/mixtape.html',
     status: 'live',
   },
 ];
