@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppState, ChatMessage, Snap, StoryItem } from './types';
-import { loadState, pruneState, saveState } from './store';
+import { loadShell, loadState, pruneState, saveShell, saveState, type ShellScreen, type SnapTab } from './store';
 import { seedState } from './seed';
 import { syntheticSnap } from './media';
 import { pick, uid } from './util';
@@ -15,9 +15,8 @@ import Profile from './components/Profile';
 import Os from './components/Os';
 import Hub from './components/Hub';
 import DeployConsole from './components/DeployConsole';
+import ProductionHQ from './production/ProductionHQ';
 import { CameraIcon, ChatIcon, ProfileIcon, StoriesIcon } from './components/icons';
-
-type Tab = 'stories' | 'chat' | 'camera' | 'profile';
 
 const TEXT_REPLIES: Record<string, string[]> = {
   sol: [
@@ -41,8 +40,10 @@ const CREW_SNAPS = ['BOOTH 3', 'TAKE 47', 'SOUNDCHECK', 'THE BUS', 'ON STAGE', '
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState() ?? seedState());
-  const [screen, setScreen] = useState<'os' | 'snap' | 'hub' | 'deploy'>('os');
-  const [tab, setTab] = useState<Tab>('stories');
+  const [screen, setScreen] = useState<ShellScreen>(() =>
+    window.location.hash === '#production' ? 'production' : loadShell().screen,
+  );
+  const [tab, setTab] = useState<SnapTab>(() => loadShell().tab);
   const [draft, setDraft] = useState<string | null>(null);
   const [viewerSnapId, setViewerSnapId] = useState<string | null>(null);
   const [storyView, setStoryView] = useState<{ authorId: string; index: number } | null>(null);
@@ -54,6 +55,13 @@ export default function App() {
   stateRef.current = state;
   const openThreadRef = useRef<string | null>(null);
   openThreadRef.current = threadId;
+
+  useEffect(() => {
+    saveShell({ screen, tab });
+    if (screen !== "production" && window.location.hash === "#production") {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }, [screen, tab]);
 
   useEffect(() => {
     saveState(state);
@@ -326,7 +334,9 @@ export default function App() {
             crew={state.friends.length}
           />
         ) : screen === 'hub' ? (
-          <Hub onOpenDeploy={() => setScreen('deploy')} onBack={() => setScreen('os')} onOpenSnap={() => setScreen('snap')} />
+          <Hub onOpenProduction={() => setScreen('production')} onOpenDeploy={() => setScreen('deploy')} onBack={() => setScreen('os')} onOpenSnap={() => setScreen('snap')} />
+        ) : screen === 'production' ? (
+          <ProductionHQ onBack={() => setScreen('hub')} />
         ) : screen === 'deploy' ? (
           <DeployConsole onBack={() => setScreen('hub')} />
         ) : (
