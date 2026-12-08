@@ -21,6 +21,14 @@ interface Props {
 
 export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: Props) {
   const [now, setNow] = useState(() => new Date());
+  const [query, setQuery] = useState('');
+  const [showRecovery, setShowRecovery] = useState(false);
+  const term = query.trim().toLowerCase();
+  const apps = SUITE_APPS.filter((app) => {
+    const matches = `${app.name} ${app.tag} ${app.blurb}`.toLowerCase().includes(term);
+    return matches && (app.status !== 'recovery' || showRecovery || term.length > 0);
+  });
+  const recoveryCount = SUITE_APPS.filter((app) => app.status === 'recovery').length;
 
   useEffect(() => {
     let timeout = 0;
@@ -67,8 +75,18 @@ export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: P
           </button>
         </div>
 
+        <section aria-label="TGG application directory">
+          <label className="hub-app-search" htmlFor="os-app-search">Search all TGG products</label>
+          <input id="os-app-search" className="hub-app-search-input" type="search" value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)} />
+          <button type="button" className="control-secondary" aria-expanded={showRecovery}
+            onClick={() => setShowRecovery((value) => !value)}>
+            {showRecovery ? 'Hide recovery catalog' : 'Show recovery catalog'} ({recoveryCount})
+          </button>
+          <p role="status">{apps.length} products shown. “Verify release” entries are discovery records, not installed or runnable apps.</p>
+        </section>
         <div className="os-grid">
-          {SUITE_APPS.map((app) => {
+          {apps.map((app) => {
             const body = (
               <>
                 <span
@@ -93,7 +111,7 @@ export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: P
               );
             }
 
-            if (app.status === 'offline' || !app.url) {
+            if (app.status === 'offline' || app.status === 'recovery' || !app.url) {
               return (
                 <div key={app.name} className="os-app is-parked">
                   {body}
