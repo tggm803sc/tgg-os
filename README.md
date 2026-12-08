@@ -22,6 +22,14 @@ CI runs `npm ci`, `npm run typecheck` and `npm run build` on every push.
 ## Production Headquarters
 
 Open Hub → Production Headquarters, or append `#production` to the OS entry URL.
+
+### Authenticated project milestones
+
+The Progress tab loads milestone evidence from TGG Projects through the same-origin Headquarters worker. GitHub Pages continues to serve public snapshots. Use a worker deployment for live private progress.
+
+Set `TGG_PROJECTS_URL` to the HTTPS origin of the trusted TGG Projects service that serves `GET /v1/progress`. Install `TGG_PROJECTS_INTERNAL_TOKEN` and `TGG_HQ_OPERATOR_TOKEN` as worker secrets. Use separate values. The operator token accepts 32–128 URL-safe characters and should be generated from at least 32 random bytes. Enter only the operator token in the Progress tab. The page clears the form after submission and keeps the returned report in memory until you clear it or leave the tab.
+
+Keep both tokens out of `VITE_*` settings, build inputs, and published evidence. The worker calls the configured origin with the internal token, blocks redirects, and serves private responses with `Cache-Control: private, no-store`.
 The public registry and audit are versioned in Git. The operator registry can be imported
 per device to show private repository names and private evidence links. It does not upload
 the file or grant access to those repositories.

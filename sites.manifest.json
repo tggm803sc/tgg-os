@@ -6,6 +6,11 @@
       "name": "index.js",
       "type": "esm",
       "path": "./worker/index.js"
+    },
+    {
+      "name": "progress.js",
+      "type": "esm",
+      "path": "./worker/progress.js"
     }
   ],
   "assetsDirectory": "./dist",

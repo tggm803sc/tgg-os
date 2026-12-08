@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import registry from './registry.json';
 import baseline from '../../public/production-evidence.json';
 import { gateLabels, overlaps, score, taskDetails } from './model';
+import ProjectProgressView from './ProjectProgressView';
 import './production.css';
 
 const root = 'https://github.com/tggm803sc/';
@@ -27,7 +28,7 @@ type Roster = {
   repositories: { name: string; visibility: string; branch: string; url: string }[];
   privateReadiness: { title: string; gates: string[] }[];
 };
-const sections = ['Executive', 'Departments', 'Task queue', 'Release queue', 'GitHub evidence', 'Deployments', 'Registry'];
+const sections = ['Executive', 'Departments', 'Task queue', 'Release queue', 'GitHub evidence', 'Deployments', 'Progress', 'Registry'];
 
 function loadRoster(): Roster | null {
   try {
@@ -215,6 +216,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
         {evidence.sourceCommit && <> · <a href={root + 'tgg-os/commit/' + evidence.sourceCommit}>Source revision {evidence.sourceCommit.slice(0, 8)}</a></>}</p><p>HTTP reachability is recorded separately from functional and device acceptance.</p>
       <ul>{evidence.endpoints.map((item) => <li key={item.url}><a href={item.url}>{item.name}</a> · {item.status || 'Request unavailable'}</li>)}</ul>
     </section>}
+    {view === 'Progress' && <ProjectProgressView />}
     {view === 'Registry' && <section className="hub-panel"><h2>Repository registry</h2>
       <p>{roster ? roster.repositories.length + ' operator records on this device.' : registry.repositories.length + ' public repositories. Import the operator registry to view the restricted inventory on this device.'}</p>
       <label>Operator registry JSON<input type="file" accept=".json,application/json" onChange={(event) => {
