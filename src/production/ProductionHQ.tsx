@@ -15,6 +15,7 @@ type Evidence = {
     draft: boolean; owner: string; files: string[];
     runs: { name: string; status: string; url: string }[];
   }[];
+  sourceCommit?: string | null;
   endpoints: { name: string; url: string; status: number }[];
   activity: {
     repository: string;
@@ -164,6 +165,10 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
         <a href={root + 'tggm/blob/main/docs/TGG-AUTOPILOT-PLAYTESTING-SYSTEM.md'}>TGG Autopilot</a>
         <a href={root + 'tggm/tree/main/tgg-intelligence'}>Visual Intelligence</a>
         <a href={root + 'tggm/actions'}>Quality control</a>
+        <a href={root + 'tggm/issues/298'}>Spatial Reality · Kilo</a>
+        <a href={root + 'tggm/pulls?q=is%3Apr+is%3Aopen+tgg-agent'}>Agent Factory changes</a>
+        <a href={root + 'tgg-os/actions/workflows/production-pages.yml'}>Autopilot deployment evidence</a>
+        <a href={root + 'tggm/pulls?q=is%3Apr+is%3Aopen+Code+Doctor'}>Visual Intelligence review queue</a>
         <a href={root + 'tggm/tree/main/tgg-model-cloud'}>Model Cloud</a>
         <a href={root + 'tggm/tree/main/world/src/builder'}>Universal Builder</a>
       </div></section>
@@ -205,7 +210,9 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
         <h3>Open issues and recent HQ records</h3><ul>{repo.issues.map((issue) => <li key={issue.url}><a href={issue.url}>{issue.title}</a> · {issue.state}</li>)}</ul>
       </details>)}
     </section>}
-    {view === 'Deployments' && <section className="hub-panel"><h2>Endpoint checks</h2><p>HTTP reachability is recorded separately from functional and device acceptance.</p>
+    {view === 'Deployments' && <section className="hub-panel"><h2>Endpoint checks</h2>
+      <p><a href={root + 'tgg-os/actions/workflows/production-pages.yml'}>Scheduled deployment reports and evidence artifacts</a>
+        {evidence.sourceCommit && <> · <a href={root + 'tgg-os/commit/' + evidence.sourceCommit}>Source revision {evidence.sourceCommit.slice(0, 8)}</a></>}</p><p>HTTP reachability is recorded separately from functional and device acceptance.</p>
       <ul>{evidence.endpoints.map((item) => <li key={item.url}><a href={item.url}>{item.name}</a> · {item.status || 'Request unavailable'}</li>)}</ul>
     </section>}
     {view === 'Registry' && <section className="hub-panel"><h2>Repository registry</h2>

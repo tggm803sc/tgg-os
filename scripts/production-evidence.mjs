@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const registry = JSON.parse(await readFile(new URL('../src/production/registry.json', import.meta.url)));
+const sourceCommit = process.env.GITHUB_SHA || null;
 const output = process.argv[2] ?? 'public/production-evidence.json';
 const errors = [];
 const api = 'https://api.github.com/repos/tggm803sc/';
@@ -92,6 +93,6 @@ const [pulls, activity, endpoints] = await Promise.all([
 ]);
 const successful = pulls.filter(Boolean);
 if (successful.length === 0) throw new Error('No priority pull request evidence collected');
-const snapshot = { checkedAt: new Date().toISOString(), pulls: successful, activity, endpoints, errors: [...new Set(errors)].sort() };
+const snapshot = { sourceCommit, checkedAt: new Date().toISOString(), pulls: successful, activity, endpoints, errors: [...new Set(errors)].sort() };
 await writeFile(output, JSON.stringify(snapshot, null, 2) + '\n');
 console.log('Collected ' + successful.length + ' priority PRs and ' + endpoints.length + ' endpoints. Collection gaps: ' + errors.length);
