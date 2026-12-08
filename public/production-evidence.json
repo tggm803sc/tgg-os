@@ -1,0 +1,784 @@
+{
+  "checkedAt": "2026-12-07",
+  "pulls": [
+    {
+      "repository": "tggm",
+      "number": 276,
+      "department": 2,
+      "dependsOn": [
+        "tggm#288",
+        "tggm#285"
+      ],
+      "lane": "World engineering team",
+      "title": "Connect apartment neighbors, recording studios, travel and Mystic adventure returns",
+      "url": "https://github.com/tggm803sc/tggm/pull/276",
+      "head": "c96f17b10b144e2b26c55a5f039d3058be7ee9cc",
+      "state": "open",
+      "mergeable": true,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "world/src/world/game/apartment-scene.js",
+        "world/src/world/game/session.js",
+        "world/src/world/life-interactions.js",
+        "world/src/world/main.js",
+        "world/test/world-life-interactions.test.js"
+      ],
+      "runs": [
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47910748452"
+        },
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47910748468"
+        },
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47910748659"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47910748725"
+        },
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47910749006"
+        },
+        {
+          "name": "TGG World App Check",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47910749214"
+        }
+      ]
+    },
+    {
+      "repository": "tggm",
+      "number": 285,
+      "department": 2,
+      "dependsOn": [
+        "tggm#286"
+      ],
+      "lane": "World engineering team",
+      "title": "Connect redesigned settings and life panels to live game state",
+      "url": "https://github.com/tggm803sc/tggm/pull/285",
+      "head": "e1208bc4decd812d34d70371e38ec5e081995405",
+      "state": "open",
+      "mergeable": true,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "world/src/world/interface-live-state.js",
+        "world/src/world/main.js",
+        "world/test/world-interface-live-state.test.js"
+      ],
+      "runs": [
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47911559567"
+        },
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47911559592"
+        },
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47911559600"
+        },
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47911559631"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47911559655"
+        },
+        {
+          "name": "TGG World App Check",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47911559713"
+        }
+      ]
+    },
+    {
+      "repository": "tggm",
+      "number": 286,
+      "department": 2,
+      "dependsOn": [
+        "tggm#288"
+      ],
+      "lane": "World engineering team",
+      "title": "Connect the shipped dealership to the actual game session",
+      "url": "https://github.com/tggm803sc/tggm/pull/286",
+      "head": "c8440fb5af19be71a1407d27e019607a2a5629bd",
+      "state": "open",
+      "mergeable": true,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "world/src/world/dealer-actions.js",
+        "world/src/world/game/session.js",
+        "world/src/world/main.js",
+        "world/test/world-dealer-actions.test.js"
+      ],
+      "runs": [
+        {
+          "name": "TGG World App Check",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47913064251"
+        },
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47913064261"
+        },
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47913064278"
+        },
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47913064412"
+        },
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47913064453"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47913064492"
+        }
+      ]
+    },
+    {
+      "repository": "tggm",
+      "number": 287,
+      "department": 4,
+      "dependsOn": [
+        "tggm#288",
+        "tggm#276"
+      ],
+      "lane": "World production team",
+      "title": "feat(world): Reality Engine 2027 — real architecture, vegetation and wet-road layer",
+      "url": "https://github.com/tggm803sc/tggm/pull/287",
+      "head": "de9ac9029516d58fdfd55f26e1c4253a0dcd4283",
+      "state": "merged",
+      "mergeable": true,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "docs/TGG-TASK-LEDGER.md",
+        "world/docs/TGG-REAL-CITIES-2027.md",
+        "world/docs/TGG-REALITY-ENGINE-2027.md",
+        "world/public/geo/721-east.json",
+        "world/public/geo/charlotte.json",
+        "world/public/geo/chester.json",
+        "world/public/geo/fort-mill.json",
+        "world/public/geo/i77.json",
+        "world/public/geo/rock-hill.json",
+        "world/scripts/capture-real-cities.mjs",
+        "world/scripts/capture-reality.mjs",
+        "world/scripts/fetch-geo.mjs",
+        "world/scripts/measure-gpu.mjs",
+        "world/scripts/measure-reality.mjs",
+        "world/src/world/game/apartment-scene.js",
+        "world/src/world/game/chester.js",
+        "world/src/world/game/city.js",
+        "world/src/world/game/corridor-scene.js",
+        "world/src/world/geo/buildings.js",
+        "world/src/world/geo/dataset.js",
+        "world/src/world/geo/district.js",
+        "world/src/world/geo/interiors.js",
+        "world/src/world/geo/interstate.js",
+        "world/src/world/geo/lod.js",
+        "world/src/world/geo/residential.js",
+        "world/src/world/geo/streets.js",
+        "world/src/world/geo/terrain.js",
+        "world/src/world/geo/water.js",
+        "world/src/world/reality/architecture.js",
+        "world/src/world/reality/geo-tiles.js",
+        "world/src/world/reality/index.js",
+        "world/src/world/reality/profiles.js",
+        "world/src/world/reality/surfaces.js",
+        "world/src/world/reality/vegetation.js",
+        "world/src/world/reality/weather.js",
+        "world/test/geo-district.test.js",
+        "world/test/geo-interiors.test.js",
+        "world/test/geo-interstate.test.js",
+        "world/test/geo-lod.test.js",
+        "world/test/geo-real.test.js",
+        "world/test/geo-residential.test.js",
+        "world/test/reality.test.js"
+      ],
+      "runs": [
+        {
+          "name": "TGG World App Check",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47919075389"
+        },
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47919075402"
+        },
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47919075424"
+        },
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47919075557"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47919075604"
+        },
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47919075656"
+        }
+      ]
+    },
+    {
+      "repository": "tggm",
+      "number": 288,
+      "department": 2,
+      "dependsOn": [],
+      "lane": "World engineering team",
+      "title": "Connect family-home driving route to I-77 and Meridian main city",
+      "url": "https://github.com/tggm803sc/tggm/pull/288",
+      "head": "21ceae98d128b790ce51734a55b0c13e38b3990d",
+      "state": "open",
+      "mergeable": true,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "world/src/world/entry.js",
+        "world/src/world/game/apartment-scene.js",
+        "world/src/world/game/road-link-dressing.js",
+        "world/src/world/game/session.js",
+        "world/src/world/main.js",
+        "world/src/world/world-navigation.js",
+        "world/src/world/world-road-links.js",
+        "world/test/world-road-links.test.js"
+      ],
+      "runs": [
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47915701485"
+        },
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47915701489"
+        },
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47915701520"
+        },
+        {
+          "name": "TGG World App Check",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47915701655"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47915701673"
+        },
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47915701674"
+        }
+      ]
+    },
+    {
+      "repository": "tggm",
+      "number": 289,
+      "department": 4,
+      "dependsOn": [],
+      "lane": "World production team",
+      "title": "feat(world): author class cabins instead of borrowing cockpit geometry (phase 2 / Team A)",
+      "url": "https://github.com/tggm803sc/tggm/pull/289",
+      "head": "5f80136054b732270fb767ced6141af1a254b980",
+      "state": "open",
+      "mergeable": true,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "docs/TGG-TASK-LEDGER.md",
+        "world/cabin-preview.html",
+        "world/screenshots/2027-phase2/coupe-exterior.png",
+        "world/screenshots/2027-phase2/coupe-interior-dash.png",
+        "world/screenshots/2027-phase2/coupe-interior-driver.png",
+        "world/screenshots/2027-phase2/coupe-interior-side.png",
+        "world/screenshots/2027-phase2/muscle-exterior.png",
+        "world/screenshots/2027-phase2/muscle-interior-dash.png",
+        "world/screenshots/2027-phase2/muscle-interior-driver.png",
+        "world/screenshots/2027-phase2/muscle-interior-side.png",
+        "world/src/world/game/cabin-preview.js",
+        "world/src/world/game/class-cabin.js",
+        "world/src/world/game/vehicle-bodies.js",
+        "world/src/world/game/vehicle-factory.js",
+        "world/test/class-cabin.test.js",
+        "world/test/vehicle-bodies-2027.test.js"
+      ],
+      "runs": [
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47918799894"
+        },
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47918799921"
+        },
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47918799946"
+        },
+        {
+          "name": "TGG World App Check",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47918800041"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47918800072"
+        },
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47918800248"
+        }
+      ]
+    },
+    {
+      "repository": "tggm",
+      "number": 290,
+      "department": 4,
+      "dependsOn": [
+        "tggm#285",
+        "tggm#286"
+      ],
+      "lane": "World production team",
+      "title": "feat(world): Studio 808, Atlas universes and the opening cinematic (team 1, batch 2)",
+      "url": "https://github.com/tggm803sc/tggm/pull/290",
+      "head": "dd096eefffac3837d29b7246e5677cdaafae81e6",
+      "state": "open",
+      "mergeable": true,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "world/docs/TGG-TASK-LEDGER.md",
+        "world/screenshots/2027-interface/README.md",
+        "world/screenshots/2027-interface/b2-atlas-realms-desktop.png",
+        "world/screenshots/2027-interface/b2-atlas-realms-mobile.png",
+        "world/screenshots/2027-interface/b2-atlas-universes-desktop.png",
+        "world/screenshots/2027-interface/b2-atlas-universes-mobile.png",
+        "world/screenshots/2027-interface/b2-creator-desktop.png",
+        "world/screenshots/2027-interface/b2-creator-mobile.png",
+        "world/screenshots/2027-interface/b2-hud-desktop.png",
+        "world/screenshots/2027-interface/b2-hud-mobile.png",
+        "world/screenshots/2027-interface/b2-menu-desktop.png",
+        "world/screenshots/2027-interface/b2-menu-mobile.png",
+        "world/screenshots/2027-interface/b2-opening-desktop.png",
+        "world/screenshots/2027-interface/b2-opening-mobile.png",
+        "world/screenshots/2027-interface/b2-pause-desktop.png",
+        "world/screenshots/2027-interface/b2-pause-mobile.png",
+        "world/screenshots/2027-interface/b2-showroom-desktop.png",
+        "world/screenshots/2027-interface/b2-showroom-mobile.png",
+        "world/screenshots/2027-interface/b2-studio-desktop.png",
+        "world/screenshots/2027-interface/b2-studio-mobile.png",
+        "world/scripts/capture-batch2-2027.mjs",
+        "world/src/world/game/hud.js",
+        "world/src/world/game/studio-2027.css",
+        "world/src/world/game/studio-console-ui.js",
+        "world/src/world/main.js",
+        "world/src/world/ui/mystic-2027.css",
+        "world/src/world/ui/mystic.js",
+        "world/src/world/ui/opening-2027.css",
+        "world/src/world/ui/opening.js",
+        "world/src/world/ui/pause-2027.css"
+      ],
+      "runs": [
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47920523017"
+        },
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47920522895"
+        },
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47920523348"
+        },
+        {
+          "name": "TGG World App Check",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47920522607"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47920523046"
+        },
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47920523218"
+        }
+      ]
+    },
+    {
+      "repository": "tggm",
+      "number": 268,
+      "department": 8,
+      "dependsOn": [],
+      "lane": "World engineering team",
+      "title": "Repair production smoke for current New Life menu",
+      "url": "https://github.com/tggm803sc/tggm/pull/268",
+      "head": "36aeb4843e75d9bde8d3b834f4ebeb4181542ff7",
+      "state": "closed",
+      "mergeable": false,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "world/scripts/browser/smoke-production-supervisors.mjs"
+      ],
+      "runs": [
+        {
+          "name": "TGG Server Verification",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47821828275"
+        },
+        {
+          "name": "TGG World Pages",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47821828376"
+        },
+        {
+          "name": "TGG FLOW Regression",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47821828384"
+        },
+        {
+          "name": "TGG Live Preview",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47821828424"
+        },
+        {
+          "name": "TGG Framework Build Automation",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47821828469"
+        },
+        {
+          "name": "TGG World App Check",
+          "status": "failure",
+          "url": "https://github.com/tggm803sc/tggm/actions/runs/47821828550"
+        }
+      ]
+    },
+    {
+      "repository": "tgg-os",
+      "number": 10,
+      "department": 1,
+      "dependsOn": [],
+      "lane": "Codex",
+      "title": "feat(os): reopen where you left off, and keep the clock honest",
+      "url": "https://github.com/tggm803sc/tgg-os/pull/10",
+      "head": "4a8ca326fb46bf714cd77a9158844fe10fb44de3",
+      "state": "closed",
+      "mergeable": false,
+      "draft": false,
+      "owner": "",
+      "files": [
+        "src/App.tsx",
+        "src/components/Os.tsx",
+        "src/store.ts"
+      ],
+      "runs": [
+        {
+          "name": "CI",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tgg-os/actions/runs/44117901210"
+        }
+      ]
+    },
+    {
+      "repository": "tgg-os",
+      "number": 19,
+      "department": 1,
+      "dependsOn": [],
+      "lane": "Codex",
+      "title": "Show GitHub engineering activity in TGG Hub",
+      "url": "https://github.com/tggm803sc/tgg-os/pull/19",
+      "head": "0504bb9e1114b10fa257ab3eb91e36456a366395",
+      "state": "open",
+      "mergeable": true,
+      "draft": true,
+      "owner": "",
+      "files": [
+        "src/components/EngineeringActivity.tsx",
+        "src/components/Hub.tsx",
+        "src/engineeringActivity.ts",
+        "src/styles.css"
+      ],
+      "runs": [
+        {
+          "name": "CI",
+          "status": "success",
+          "url": "https://github.com/tggm803sc/tgg-os/actions/runs/47919597617"
+        }
+      ]
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "TGG legacy/root",
+      "url": "https://tggm803sc.github.io/tggm/",
+      "status": 200
+    },
+    {
+      "name": "World portal",
+      "url": "https://tggm803sc.github.io/tggm/world/",
+      "status": 200
+    },
+    {
+      "name": "Official browser game",
+      "url": "https://tggm803sc.github.io/tggm/world/world.html",
+      "status": 200
+    },
+    {
+      "name": "World Play hub",
+      "url": "https://tggm803sc.github.io/tggm/world/play.html",
+      "status": 200
+    },
+    {
+      "name": "OS Pages candidate",
+      "url": "https://tggm803sc.github.io/tgg-os/",
+      "status": 404
+    },
+    {
+      "name": "Blogger Mixtape Catalog",
+      "url": "https://trugogettamixtapes.blogspot.com/p/mixtape.html",
+      "status": 200
+    },
+    {
+      "name": "Blogger plural link",
+      "url": "https://trugogettamixtapes.blogspot.com/p/mixtapes.html",
+      "status": 404
+    },
+    {
+      "name": "Older World preview",
+      "url": "https://tgg-world-official-build-75e9cc3-5ea2ag-preview.freebuff.site/world",
+      "status": 200
+    },
+    {
+      "name": "Living City Pages",
+      "url": "https://tggm803sc.github.io/tggm-living-city/",
+      "status": 200
+    },
+    {
+      "name": "Reels tile",
+      "url": "https://site-db99a68e0ff74fa8b1dd92c222aa2ca8.freebuff.page/",
+      "status": 404
+    },
+    {
+      "name": "OS World tile",
+      "url": "https://site-06b1aca5210f4581b3dbed8a0d482c87.freebuff.page/",
+      "status": 200
+    },
+    {
+      "name": "Suno tile",
+      "url": "https://site-2a1765ed52884bd4ae871ed942404ba0.freebuff.page/",
+      "status": 404
+    },
+    {
+      "name": "Store",
+      "url": "https://site-fa61cbe050024fc2bc4c3f33a1e32323.freebuff.page/store",
+      "status": 404
+    },
+    {
+      "name": "Cash",
+      "url": "https://site-fa61cbe050024fc2bc4c3f33a1e32323.freebuff.page/",
+      "status": 404
+    },
+    {
+      "name": "AI Impact Desk",
+      "url": "https://site-16ce126d091a4f96a04895dfa0ac0dda.freebuff.page/",
+      "status": 200
+    },
+    {
+      "name": "Studio Download",
+      "url": "https://site-363c68e932f2463e9a132c0126332b2a.freebuff.page/",
+      "status": 200
+    },
+    {
+      "name": "Studio APK",
+      "url": "https://site-363c68e932f2463e9a132c0126332b2a.freebuff.page/TGG-World-Studio.apk",
+      "status": 200
+    },
+    {
+      "name": "Living City FreeBuff",
+      "url": "https://tgg-world-living-city-zymq5w.freebuff.site/",
+      "status": 200
+    },
+    {
+      "name": "Living City FreeBuff play",
+      "url": "https://tgg-world-living-city-zymq5w.freebuff.site/play",
+      "status": 200
+    }
+  ],
+  "activity": [
+    {
+      "repository": "tggm",
+      "commits": [
+        {
+          "sha": "5c0cb838a9d589916a97832c3002218a0dde0689",
+          "title": "feat(world): complete the 2027 player-facing interface (#284)",
+          "url": "https://github.com/tggm803sc/tggm/commit/5c0cb838a9d589916a97832c3002218a0dde0689"
+        },
+        {
+          "sha": "930561a007b3005ae611fa2c39c3acea4a697874",
+          "title": "feat(world): 2027 game interface redesign (shell, menu, creator, showroom, HUD, pause) (#282)",
+          "url": "https://github.com/tggm803sc/tggm/commit/930561a007b3005ae611fa2c39c3acea4a697874"
+        },
+        {
+          "sha": "78c2df77618b5aed0572660ef81359b32c8245f1",
+          "title": "Integrate scene-aware navigation with merged continuous story (#278)",
+          "url": "https://github.com/tggm803sc/tggm/commit/78c2df77618b5aed0572660ef81359b32c8245f1"
+        },
+        {
+          "sha": "73c4458b7973448bf858f968b1299c149fe7c4ab",
+          "title": "Connect existing TGG World stages into a continuous story journey (#274)",
+          "url": "https://github.com/tggm803sc/tggm/commit/73c4458b7973448bf858f968b1299c149fe7c4ab"
+        },
+        {
+          "sha": "201ed3e8cd0c1d380260e2832b69d4db7c1e836d",
+          "title": "feat(world): one door-exit contract for homes, venues and studios (#273)",
+          "url": "https://github.com/tggm803sc/tggm/commit/201ed3e8cd0c1d380260e2832b69d4db7c1e836d"
+        }
+      ],
+      "issues": [
+        {
+          "number": 173,
+          "title": "TGG World Auto-Mode: V200 integration, playable-slice completion, and release gates",
+          "url": "https://github.com/tggm803sc/tggm/issues/173",
+          "state": "open",
+          "body": "",
+          "owner": ""
+        },
+        {
+          "number": 93,
+          "title": "TGG unified release certification — consolidated gates and blockers",
+          "url": "https://github.com/tggm803sc/tggm/issues/93",
+          "state": "open",
+          "body": "",
+          "owner": ""
+        },
+        {
+          "number": 92,
+          "title": "TGG release safety: protect main and require verified CI before merge",
+          "url": "https://github.com/tggm803sc/tggm/issues/92",
+          "state": "open",
+          "body": "",
+          "owner": ""
+        },
+        {
+          "number": 87,
+          "title": "TGG FORGE: implement real Sandbox Manager snapshots, restore, clone and drift detection",
+          "url": "https://github.com/tggm803sc/tggm/issues/87",
+          "state": "open",
+          "body": "",
+          "owner": ""
+        },
+        {
+          "number": 38,
+          "title": "TGG link audit failing (6 checks)",
+          "url": "https://github.com/tggm803sc/tggm/issues/38",
+          "state": "open",
+          "body": "",
+          "owner": ""
+        }
+      ]
+    },
+    {
+      "repository": "tgg-os",
+      "commits": [
+        {
+          "sha": "d2cf689b6f5e465c3970c1cb99c56f54ce4cda6f",
+          "title": "Add searchable TGG suite launcher to Hub (#18)",
+          "url": "https://github.com/tggm803sc/tgg-os/commit/d2cf689b6f5e465c3970c1cb99c56f54ce4cda6f"
+        },
+        {
+          "sha": "c89b9228b634e6d05b2b127ddc8703f9870bc8c4",
+          "title": "chore(deps): update React types and Vite",
+          "url": "https://github.com/tggm803sc/tgg-os/commit/c89b9228b634e6d05b2b127ddc8703f9870bc8c4"
+        },
+        {
+          "sha": "4468671674314177fb1032501b545d918e88a7ba",
+          "title": "Show isolated TGG project releases in Deploy Console",
+          "url": "https://github.com/tggm803sc/tgg-os/commit/4468671674314177fb1032501b545d918e88a7ba"
+        },
+        {
+          "sha": "901673c2a3f5a1cb819fcf180bc804647af0e37b",
+          "title": "Show TGG Deploy release history in Hub console",
+          "url": "https://github.com/tggm803sc/tgg-os/commit/901673c2a3f5a1cb819fcf180bc804647af0e37b"
+        },
+        {
+          "sha": "811079b7f90834d1de8d0ae6fdc61a4dfc97d485",
+          "title": "Connect TGG Deploy console to native runtime status",
+          "url": "https://github.com/tggm803sc/tgg-os/commit/811079b7f90834d1de8d0ae6fdc61a4dfc97d485"
+        }
+      ],
+      "issues": [
+        {
+          "number": 21,
+          "title": "[HQ release] Connected city acceptance",
+          "url": "https://github.com/tggm803sc/tgg-os/issues/21",
+          "state": "open",
+          "owner": "",
+          "body": "<!-- tgg-hq:release:2:tggm -->\nAgent lane: Codex\nDependencies: tggm#288, tggm#286, tggm#285, tggm#276"
+        },
+        {
+          "number": 20,
+          "title": "[HQ task] Verify launcher destinations and OS deployment",
+          "url": "https://github.com/tggm803sc/tgg-os/issues/20",
+          "state": "open",
+          "owner": "",
+          "body": "<!-- tgg-hq:task:9:tgg-os -->\nAgent lane: FreeBuff"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

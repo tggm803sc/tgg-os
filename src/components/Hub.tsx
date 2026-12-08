@@ -4,6 +4,7 @@ import EngineeringActivity from './EngineeringActivity';
 
 interface Props {
   onOpenDeploy: () => void;
+  onOpenProduction: () => void;
   onBack: () => void;
   onOpenSnap: () => void;
 }
@@ -26,7 +27,7 @@ type DeployStatus = {
   releaseCount?: number;
 };
 
-export default function Hub({ onOpenDeploy, onBack, onOpenSnap }: Props) {
+export default function Hub({ onOpenDeploy, onOpenProduction, onBack, onOpenSnap }: Props) {
   const endpoint = (import.meta.env.VITE_TGG_DEPLOY_URL || '').replace(/\/$/, '');
   const [deployStatus, setDeployStatus] = useState<DeployStatus | null>(null);
   const [connection, setConnection] = useState<'unconfigured' | 'connecting' | 'online' | 'offline'>('unconfigured');
@@ -70,7 +71,8 @@ export default function Hub({ onOpenDeploy, onBack, onOpenSnap }: Props) {
         <span className="control-eyebrow">COMMAND CENTER</span>
         <h2>Build it here. Ship it through TGG.</h2>
         <p>TGG Source, Projects, CI and Deploy are being connected as one owned workflow. Existing project code stays in its own repository and release boundary.</p>
-        <button type="button" className="control-primary" onClick={onOpenDeploy}>Open TGG Deploy <span>↗</span></button>
+        <button type="button" className="control-primary" onClick={onOpenProduction}>Production Headquarters</button>
+        <button type="button" className="control-secondary" onClick={onOpenDeploy}>Open TGG Deploy <span>↗</span></button>
       </Panel>
 
       <Panel className="hub-live-panel">

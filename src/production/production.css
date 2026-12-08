@@ -1,0 +1,15 @@
+.hq nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.hq nav [aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
+.hq .hub-panel { margin-block: 1rem; overflow-wrap: anywhere; }
+.hq a { color: #a9ddff; text-underline-offset: .18em; }
+.hq button, .hq select, .hq input { min-height: 44px; }
+.hq :focus-visible { outline: 2px solid #a9ddff; outline-offset: 3px; }
+.hq h3 { margin: .9rem 0 .35rem; }
+.hq summary { cursor: pointer; padding: .5rem 0; }
+.hq ul, .hq ol { padding-inline-start: 1.35rem; }
+.hq li { margin-block: .35rem; }
+.hq-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.hq-grid article { border: 1px solid #465370; border-radius: .65rem; padding: .8rem; }
+.hq-form { display: grid; gap: .75rem; }
+.hq label { display: grid; gap: .3rem; max-width: 38rem; }
+.hq input, .hq select, .hq textarea { width: 100%; font: inherit; color: #eef3ff; background: #172238; border: 1px solid #657896; border-radius: .35rem; padding: .45rem; }

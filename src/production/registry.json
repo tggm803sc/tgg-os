@@ -1,0 +1,395 @@
+{
+  "departments": [
+    [
+      "Executive Production Management",
+      "Release priorities, capacity, assignment ledger, decision log and stage-gate review."
+    ],
+    [
+      "Software Engineering",
+      "Source ownership, build contracts, migration, rollback and integration."
+    ],
+    [
+      "Video Game Development",
+      "World runtime, franchises, story graph, level/vehicle/character production and playtest."
+    ],
+    [
+      "Hollywood Film Production",
+      "Rights and script, budget/schedule, preproduction and shoot, post, delivery."
+    ],
+    [
+      "Animation and Visual Effects",
+      "Asset lineage, rigs, shot turnover, compositing and export QC."
+    ],
+    [
+      "Music Production and Distribution",
+      "Sessions, masters, credits, metadata, commercial rights and delivery."
+    ],
+    [
+      "Android and Mobile Development",
+      "Phone-first UX, physical devices, permissions, APK/AAB, CAST and Watch."
+    ],
+    [
+      "AI Research and Development",
+      "Local model baselines, evaluation, provider adapters and bounded jobs."
+    ],
+    [
+      "Quality Assurance and Security",
+      "Independent gate receipts, dependency and permission review, negative paths and restore."
+    ],
+    [
+      "Publishing and Deployment",
+      "Pin releases, track public routes, stage candidates, verify delivery and rollback."
+    ],
+    [
+      "Product Design and User Experience",
+      "Shared 2027 visual system, touch, accessible states and design review."
+    ],
+    [
+      "Business Operations",
+      "Product ownership, rights records, vendor costs, release authority and archive decisions."
+    ]
+  ],
+  "repositoryCount": 26,
+  "repositories": [
+    "tggm",
+    "tru-go-getta-mixtape",
+    "airflow",
+    "tgg-os",
+    "tggm-living-city"
+  ],
+  "products": [
+    {
+      "title": "TGG World 2027",
+      "status": "Official browser baseline published. Reality Engine #287 merged and passed production smoke. Physical Android and the connected-road candidate remain in acceptance.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/79b55bcba4a66aa0d395e29717464074783e1353/world",
+        "https://github.com/tggm803sc/tggm/actions/runs/47920709063",
+        "https://github.com/tggm803sc/tggm/actions/runs/47920709063",
+        "https://github.com/tggm803sc/tggm/actions/runs/47920709016"
+      ]
+    },
+    {
+      "title": "TGG OS / Snap",
+      "status": "HQ merged into TGG OS. Main CI and the 390 × 844 operator workflow passed. Pages publication is blocked by repository settings. Physical-device acceptance remains open.",
+      "gates": [
+        "https://github.com/tggm803sc/tgg-os/commit/07d984a8759ba6e74eb855c175088621d6b6b0dd",
+        "https://github.com/tggm803sc/tgg-os/actions/runs/47921976646",
+        "https://github.com/tggm803sc/tgg-os/blob/main/README.md#phase-2-browser-acceptance"
+      ]
+    },
+    {
+      "title": "TGG Living City",
+      "status": "Repo and successful browser-smoke candidate workflow. GitHub Pages and FreeBuff respond; deployed revision matching and Android acceptance remain open.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm-living-city/pull/1",
+        "https://github.com/tggm803sc/tggm-living-city/actions/runs/46573675366"
+      ]
+    },
+    {
+      "title": "TGG World Unreal / runtime",
+      "status": "Separate Unreal and runtime sources recovered. Reproduce engine build and package on Windows.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/game/unreal"
+      ]
+    },
+    {
+      "title": "Mystic Realms",
+      "status": "Realm data and game modules exist. Need start → expedition → reward → restore and cross-world return acceptance.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/world/src/world/mystic"
+      ]
+    },
+    {
+      "title": "Apartments / Producer / Education",
+      "status": "Career story and apartment runtime exist. Treat as World workstreams until a franchise authority confirms standalone boundaries. PR #276 is still open.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/pull/276"
+      ]
+    },
+    {
+      "title": "The Lost Heir",
+      "status": "Eight-chapter separate canon arc. Standalone executable implementation and release evidence pending.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/docs/TGG-WORLD-STORY-BIBLE.md"
+      ]
+    },
+    {
+      "title": "TGG Monopoly",
+      "status": "Historical FreeBuff project. Confirm owned source, exact URL and original branding before candidate scoring.",
+      "gates": []
+    },
+    {
+      "title": "TGG Creative Universe",
+      "status": "Several modules are housed in the World package. Certification needs a standalone scan → rig → animation → export workflow.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/world/package.json"
+      ]
+    },
+    {
+      "title": "TGG Character Studio",
+      "status": "Integrated avatar modules and tests exist. Independent score uses product-specific build and physical-phone identity roundtrip gates.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/world/docs/TGG-AVATAR-STUDIO.md"
+      ]
+    },
+    {
+      "title": "TGG World Lab / Graphics Studio",
+      "status": "World Lab terrain and assets tooling exists; Graphics Studio remains a separate asset workflow. Confirm current standalone deployment and editor-to-game handoff.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/world/docs/auto-builder-phase4-world-lab.md"
+      ]
+    },
+    {
+      "title": "TGG Sound Studio",
+      "status": "Prior Web Audio editor prototype. Current canonical source, exports, and Android recording loop need recovery.",
+      "gates": []
+    },
+    {
+      "title": "TGG Reel Studio / Reels / CUT Studio",
+      "status": "CUT draft has green exact-head CI. Reels launcher returns 404. Confirm shared editor contract and retain distinct release identities until verified.",
+      "gates": []
+    },
+    {
+      "title": "TGG VFX / Animators Supervisors",
+      "status": "Manifest, playbook and animation supervisor code located. Validate licensed asset ingest, shot turnover and final render receipt.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/docs/TGG-VFX-SUPERVISOR.md"
+      ]
+    },
+    {
+      "title": "TGG AI Digital Production / Concept Designer / Game supervisors",
+      "status": "Film suite source, production playbook and game workflow exist. Validate concept → approval → artifact export and a complete pilot.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/world/film-studio"
+      ]
+    },
+    {
+      "title": "TGG Model Cloud",
+      "status": "Registry, job service and runtime adapters in main. Confirm exact-head test run, local inference and restart recovery.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/tgg-model-cloud"
+      ]
+    },
+    {
+      "title": "TGG Phone OS / Android All-in-One",
+      "status": "Android app source and test workflow located. Native launcher identity and signed release still need a verified mapping; in-world phone is separate.",
+      "gates": []
+    },
+    {
+      "title": "TGG Watch / TGG CAST / TGG Water",
+      "status": "Watch and Water are recorded concepts. CAST RC2 download issue is historical; no current signed CAST endpoint located. Existing Studio APK is a different product.",
+      "gates": []
+    },
+    {
+      "title": "TGG Server / Connect / Forge",
+      "status": "Server suite and control-plane components are present. Verify Termux restart, backup restore, scoped credentials and mobile network behavior.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/world/docs/tgg-server"
+      ]
+    },
+    {
+      "title": "TGG AI Agent Factory / Jari / Jarvis / LangChain / Victor",
+      "status": "Agent code and Jarvis repository located; brand and deployment mapping needs confirmation for Factory, Jari, LangChain and Victor.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/tgg-agent"
+      ]
+    },
+    {
+      "title": "TGG Visual Intelligence / Copilot",
+      "status": "Architecture foundation plus separate Copilot repo. Validate static index/navigation and safe change review in a pinned workspace.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/tgg-intelligence"
+      ]
+    },
+    {
+      "title": "Tru Go Getta Mixtapes / Yung Superstar",
+      "status": "Blogger catalog 200; plural path 404. Blogger export, player check and release rights evidence needed. Do not infer Blogger source from the similarly named GitHub service repo.",
+      "gates": []
+    },
+    {
+      "title": "TGGM Universe / Mic Drop & Reels",
+      "status": "Current draft candidate has passing CI and Windows EXE workflows. Blogger staging, export persistence and device acceptance pending.",
+      "gates": []
+    },
+    {
+      "title": "TGG Source / Projects / Cloud / CI / FLOW / Deploy / Video AI / Higgsfield",
+      "status": "Monorepo modules located. Establish service-by-service config, data, jobs and rollback receipts before migrating GitHub or hosted work.",
+      "gates": [
+        "https://github.com/tggm803sc/tggm/tree/5c0cb838a9d589916a97832c3002218a0dde0689/"
+      ]
+    },
+    {
+      "title": "Site Builder / Hub Desktop / AI Studio / Vault / Native Gateway / 7-Lane Validator / Forge / Maximum Power / Archive / Spacecode / TGGM Website",
+      "status": "Studio sync records show recovered material. Compare studio-sync branches with default branches and check build/deploy ownership. Spacecode is repository metadata only.",
+      "gates": []
+    },
+    {
+      "title": "AI Impact Desk / Suno and Suno Preview / Cash / Store / Studio Download",
+      "status": "Launcher/link evidence only. Impact Desk and Studio Download currently respond; Suno, Cash and Store return 404. Suno Preview URL and App/APK install proof pending.",
+      "gates": []
+    }
+  ],
+  "priorities": [
+    {
+      "repository": "tggm",
+      "number": 276,
+      "department": 2,
+      "dependsOn": [
+        "tggm#288",
+        "tggm#285"
+      ],
+      "lane": "World engineering team"
+    },
+    {
+      "repository": "tggm",
+      "number": 285,
+      "department": 2,
+      "dependsOn": [
+        "tggm#286"
+      ],
+      "lane": "World engineering team"
+    },
+    {
+      "repository": "tggm",
+      "number": 286,
+      "department": 2,
+      "dependsOn": [
+        "tggm#288"
+      ],
+      "lane": "World engineering team"
+    },
+    {
+      "repository": "tggm",
+      "number": 287,
+      "department": 4,
+      "dependsOn": [
+        "tggm#288",
+        "tggm#276"
+      ],
+      "lane": "World production team"
+    },
+    {
+      "repository": "tggm",
+      "number": 288,
+      "department": 2,
+      "dependsOn": [],
+      "lane": "World engineering team"
+    },
+    {
+      "repository": "tggm",
+      "number": 289,
+      "department": 4,
+      "dependsOn": [],
+      "lane": "World production team"
+    },
+    {
+      "repository": "tggm",
+      "number": 290,
+      "department": 4,
+      "dependsOn": [
+        "tggm#285",
+        "tggm#286"
+      ],
+      "lane": "World production team"
+    },
+    {
+      "repository": "tggm",
+      "number": 268,
+      "department": 8,
+      "dependsOn": [],
+      "lane": "World engineering team"
+    },
+    {
+      "repository": "tgg-os",
+      "number": 10,
+      "department": 1,
+      "dependsOn": [],
+      "lane": "Codex"
+    },
+    {
+      "repository": "tgg-os",
+      "number": 19,
+      "department": 1,
+      "dependsOn": [],
+      "lane": "Codex"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "TGG legacy/root",
+      "url": "https://tggm803sc.github.io/tggm/"
+    },
+    {
+      "name": "World portal",
+      "url": "https://tggm803sc.github.io/tggm/world/"
+    },
+    {
+      "name": "Official browser game",
+      "url": "https://tggm803sc.github.io/tggm/world/world.html"
+    },
+    {
+      "name": "World Play hub",
+      "url": "https://tggm803sc.github.io/tggm/world/play.html"
+    },
+    {
+      "name": "OS Pages candidate",
+      "url": "https://tggm803sc.github.io/tgg-os/"
+    },
+    {
+      "name": "Blogger Mixtape Catalog",
+      "url": "https://trugogettamixtapes.blogspot.com/p/mixtape.html"
+    },
+    {
+      "name": "Blogger plural link",
+      "url": "https://trugogettamixtapes.blogspot.com/p/mixtapes.html"
+    },
+    {
+      "name": "Older World preview",
+      "url": "https://tgg-world-official-build-75e9cc3-5ea2ag-preview.freebuff.site/world"
+    },
+    {
+      "name": "Living City Pages",
+      "url": "https://tggm803sc.github.io/tggm-living-city/"
+    },
+    {
+      "name": "Reels tile",
+      "url": "https://site-db99a68e0ff74fa8b1dd92c222aa2ca8.freebuff.page/"
+    },
+    {
+      "name": "OS World tile",
+      "url": "https://site-06b1aca5210f4581b3dbed8a0d482c87.freebuff.page/"
+    },
+    {
+      "name": "Suno tile",
+      "url": "https://site-2a1765ed52884bd4ae871ed942404ba0.freebuff.page/"
+    },
+    {
+      "name": "Store",
+      "url": "https://site-fa61cbe050024fc2bc4c3f33a1e32323.freebuff.page/store"
+    },
+    {
+      "name": "Cash",
+      "url": "https://site-fa61cbe050024fc2bc4c3f33a1e32323.freebuff.page/"
+    },
+    {
+      "name": "AI Impact Desk",
+      "url": "https://site-16ce126d091a4f96a04895dfa0ac0dda.freebuff.page/"
+    },
+    {
+      "name": "Studio Download",
+      "url": "https://site-363c68e932f2463e9a132c0126332b2a.freebuff.page/"
+    },
+    {
+      "name": "Studio APK",
+      "url": "https://site-363c68e932f2463e9a132c0126332b2a.freebuff.page/TGG-World-Studio.apk"
+    },
+    {
+      "name": "Living City FreeBuff",
+      "url": "https://tgg-world-living-city-zymq5w.freebuff.site/"
+    },
+    {
+      "name": "Living City FreeBuff play",
+      "url": "https://tgg-world-living-city-zymq5w.freebuff.site/play"
+    }
+  ]
+}
