@@ -2598,6 +2598,22 @@ img {
 .hub-live-details span { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .hub-refresh { width: 100%; margin-top: 12px; cursor: pointer; background: transparent; }
 
+.engineering-panel { margin-top: 12px; }
+.engineering-refresh { width: auto; flex-shrink: 0; cursor: pointer; background: transparent; }
+.engineering-refresh:disabled { opacity: .55; cursor: wait; }
+.engineering-repositories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.engineering-repository { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+.engineering-repository h4 { margin: 12px 0 4px; font-size: 12px; }
+.engineering-repository a { color: var(--text); text-underline-offset: 3px; }
+.engineering-repository ul { list-style: none; margin: 0; padding: 0; }
+.engineering-repository li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 12px; }
+.engineering-repository li span { flex-shrink: 0; color: var(--muted); }
+.engineering-all-pulls { display: inline-block; margin-top: 10px; font-size: 11px; }
+@media (max-width: 540px) {
+  .engineering-repositories { grid-template-columns: 1fr; }
+}
+
+
 
 /* TGG Deploy release history */
 .deploy-history { margin: 12px 0; }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { SUITE_APPS, statusLabel } from '../suite';
+import EngineeringActivity from './EngineeringActivity';
 
 interface Props {
   onOpenDeploy: () => void;
@@ -112,6 +113,8 @@ export default function Hub({ onOpenDeploy, onOpenProduction, onBack, onOpenSnap
         </div>
         {apps.length === 0 && <p role="status">No apps match your search.</p>}
       </Panel>
+
+      <EngineeringActivity />
 
       <div className="hub-grid">
         {modules.map((module) => (
