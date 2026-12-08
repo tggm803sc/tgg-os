@@ -287,8 +287,7 @@
       "number": 290,
       "department": 4,
       "dependsOn": [
-        "tggm#285",
-        "tggm#286"
+        "tggm#300"
       ],
       "lane": "World production team"
     },
@@ -312,6 +311,53 @@
       "department": 1,
       "dependsOn": [],
       "lane": "Codex"
+    },
+    {
+      "repository": "tggm",
+      "number": 299,
+      "department": 2,
+      "dependsOn": [
+        "tggm#287",
+        "tggm#300"
+      ],
+      "lane": "Geography team"
+    },
+    {
+      "repository": "tggm",
+      "number": 300,
+      "department": 2,
+      "dependsOn": [],
+      "lane": "World release team"
+    },
+    {
+      "repository": "tggm",
+      "number": 301,
+      "department": 4,
+      "dependsOn": [
+        "tggm#289"
+      ],
+      "lane": "Vehicle Reality team"
+    },
+    {
+      "repository": "tggm",
+      "number": 291,
+      "department": 1,
+      "dependsOn": [],
+      "lane": "Visual Intelligence"
+    },
+    {
+      "repository": "tggm",
+      "number": 294,
+      "department": 1,
+      "dependsOn": [],
+      "lane": "AI Agent Factory"
+    },
+    {
+      "repository": "tggm",
+      "number": 297,
+      "department": 1,
+      "dependsOn": [],
+      "lane": "AI Agent Factory verification"
     }
   ],
   "endpoints": [
