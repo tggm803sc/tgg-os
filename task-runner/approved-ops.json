@@ -1,0 +1,101 @@
+{
+  "version": "1",
+  "description": "Approved local operations for the TGG Development Bridge task runner. Only commands listed here may execute. Additions require explicit user approval and an update to this file.",
+  "stop_switch": "task-runner/STOP — if this file exists, the runner halts all activity and exits non-zero.",
+  "audit_log": "task-runner/audit-log.jsonl — every operation is appended here before execution.",
+  "operations": [
+    {
+      "id": "op.dir.list",
+      "cmd": "dir",
+      "args": ["<path>"],
+      "description": "List directory contents",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge", "C:\\Users\\mjaco\\TGG"],
+      "readonly": true
+    },
+    {
+      "id": "op.file.read",
+      "cmd": "type",
+      "args": ["<path>"],
+      "description": "Read a text file",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge"],
+      "readonly": true
+    },
+    {
+      "id": "op.node.run",
+      "cmd": "node",
+      "args": ["<script>"],
+      "description": "Run a Node.js script in the bridge workspace",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge"],
+      "readonly": true
+    },
+    {
+      "id": "op.ps1.run",
+      "cmd": "pwsh",
+      "args": ["-File", "<script>"],
+      "description": "Run a PowerShell script in the bridge workspace",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge\\build"],
+      "readonly": true
+    },
+    {
+      "id": "op.git.status",
+      "cmd": "git",
+      "args": ["status"],
+      "description": "Show git working tree status",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge"],
+      "readonly": true
+    },
+    {
+      "id": "op.gh.auth",
+      "cmd": "gh",
+      "args": ["auth", "status"],
+      "description": "Check GitHub CLI authentication status",
+      "readonly": true
+    },
+    {
+      "id": "op.gh.issue.list",
+      "cmd": "gh",
+      "args": ["issue", "list"],
+      "description": "List GitHub issues for the bridge repo",
+      "readonly": true
+    },
+    {
+      "id": "op.gh.pr.list",
+      "cmd": "gh",
+      "args": ["pr", "list"],
+      "description": "List GitHub pull requests for the bridge repo",
+      "readonly": true
+    },
+    {
+      "id": "op.build.run",
+      "cmd": "pwsh",
+      "args": ["-File", "build/build.ps1"],
+      "description": "Run the local TGG build pipeline",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge\\build"],
+      "readonly": true
+    },
+    {
+      "id": "op.test.run",
+      "cmd": "node",
+      "args": ["build/test.mjs"],
+      "description": "Run local build and regression tests",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge\\build"],
+      "readonly": true
+    },
+    {
+      "id": "op.file.write.bridge",
+      "cmd": "powershell",
+      "args": ["-Command", "Add-Content -Path <path> -Value <text>"],
+      "description": "Append text to a file inside the bridge workspace",
+      "allowed_paths": ["C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge"],
+      "readonly": false
+    }
+  ],
+  "forbidden": [
+    "Any command not listed above",
+    "Remote shell access / reverse shells / public control ports",
+    "Writing outside C:\\Users\\mjaco\\.cline\\data\\workspaces\\chat\\tgg-dev-bridge",
+    "Modifying files under C:\\Users\\mjaco\\TGG\\ without explicit request",
+    "Commands containing credentials, tokens, or secrets",
+    "Network listeners on public interfaces (0.0.0.0) except localhost dev servers"
+  ]
+}

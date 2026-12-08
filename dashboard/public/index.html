@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TGG Development Bridge — Agent Coordination Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0b0d12; color: #e8eaed; line-height: 1.5; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  header { display: flex; align-items: center; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid #2a2f3a; margin-bottom: 24px; }
+  h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; background: linear-gradient(90deg, #ffb638, #ff6b35); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .subtitle { color: #8b93a7; font-size: 0.9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #141823; border: 1px solid #2a2f3a; border-radius: 12px; padding: 20px; }
+  .card h2 { font-size: 1rem; margin-bottom: 14px; color: #ffb638; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; color: #8b93a7; padding: 8px 6px; border-bottom: 1px solid #2a2f3a; font-size: 0.75rem; text-transform: uppercase; }
+  td { padding: 8px 6px; border-bottom: 1px solid #1f2430; }
+  tr:hover td { background: rgba(255,182,56,0.05); }
+  .status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+  .status.open { background: rgba(255,107,53,0.15); color: #ff8a65; }
+  .status.in-progress { background: rgba(255,182,56,0.15); color: #ffb638; }
+  .status.review { background: rgba(99,102,241,0.15); color: #818cf8; }
+  .status.verified { background: rgba(16,185,129,0.15); color: #34d399; }
+  .status.closed { background: rgba(107,114,128,0.15); color: #9ca3af; }
+  .status.blocked { background: rgba(239,68,68,0.15); color: #f87171; }
+  .pct { font-family: ui-monospace, monospace; font-weight: 700; }
+  .pct.high { color: #34d399; }
+  .pct.med { color: #ffb638; }
+  .pct.low { color: #f87171; }
+  .workstream { font-size: 0.75rem; color: #8b93a7; }
+  footer { margin-top: 32px; padding-top: 20px; border-top: 1px solid #2a2f3a; color: #8b93a7; font-size: 0.8rem; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: #2a2f3a; border: 1px solid #3d4451; color: #e8eaed; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; margin-right: 8px; margin-bottom: 8px; }
+  .btn:hover { background: #3d4451; border-color: #ffb638; }
+  .btn.primary { background: #ffb638; color: #0b0d12; border-color: #ffb638; }
+  .btn.primary:hover { background: #ffc966; }
+  .stop-btn { background: rgba(239,68,68,0.2); color: #f87171; border-color: rgba(239,68,68,0.4); }
+  .stop-btn:hover { background: rgba(239,68,68,0.35); border-color: #f87171; }
+  .agent-chip { display: inline-flex; align-items: center; gap: 6px; background: #1f2430; border: 1px solid #2a2f3a; border-radius: 16px; padding: 2px 10px; font-size: 0.75rem; margin-right: 6px; margin-bottom: 6px; }
+  .agent-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+  .agent-chip .dot.offline { background: #9ca3af; }
+  .muted { color: #8b93a7; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>TGG Development Bridge</h1>
+      <div class="subtitle">Tru Go Getta Productions — Multi-Agent Coordination &amp; Reporting</div>
+    </div>
+    <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+      <button class="btn primary" onclick="refreshData()">&#8635; Refresh</button>
+      <button class="btn stop-btn" onclick="activateStopSwitch()">&#9632; Stop Runner</button>
+      <button class="btn" onclick="viewReports()">&#128214; Reports</button>
+    </div>
+  </header>
+
+  <section style="margin-bottom:24px;">
+    <h2 style="color:#ffb638; font-size:1rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;">Agent Workspaces</h2>
+    <div id="agents" class="grid"></div>
+  </section>
+
+  <section style="margin-bottom:24px;">
+    <h2 style="color:#ffb638; font-size:1rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;">Task Register</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Title</th><th>Workstream</th><th>Agent</th><th>Status</th><th>%</th><th>Blocker</th>
+        </tr>
+      </thead>
+      <tbody id="tasks"></tbody>
+    </table>
+  </section>
+
+  <section style="margin-bottom:24px;">
+    <h2 style="color:#ffb638; font-size:1rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;">Quick Actions</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="runOp('op.gh.auth')'>GitHub Auth Status</button>
+      <button class="btn" onclick="runOp('op.gh.issue.list')'>List Issues</button>
+      <button class="btn" onclick="runOp('op.gh.pr.list')'>List PRs</button>
+      <button class="btn" onclick="runOp('op.git.status')'>Git Status</button>
+      <button class="btn" onclick="runOp('op.dir.list', 'C:\\\\Users\\\\mjaco\\\\TGG')'>List TGG Folder</button>
+      <button class="btn" onclick="runOp('op.test.run')'>Run Tests</button>
+    </div>
+  </section>
+
+  <section style="margin-bottom:24px;">
+    <h2 style="color:#ffb638; font-size:1rem; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px;">Audit Log (tail)</h2>
+    <pre id="audit" style="background:#0f1219; border:1px solid #2a2f3a; border-radius:8px; padding:12px; font-size:0.75rem; overflow:auto; max-height:200px; color:#8b93a7;"></pre>
+  </section>
+
+  <footer>
+    TGG Development Bridge — Local-only, free resources. No public ports, no credentials, no remote shell.<br>
+    Reports published to GitHub so ChatGPT can inspect progress directly.
+  </footer>
+</div>
+
+<script>
+const AGENTS = ['chatgpt', 'cline', 'codex', 'kilo', 'freebuff', 'google-ai', 'autopilot'];
+
+const TASKS = [
+  { id: 'TGGB-0001', title: 'Inspect Windows dev environment', ws: '1', agent: 'cline', status: 'closed', pct: 100, blocker: 'none' },
+  { id: 'TGGB-0002', title: 'Discover TGG project folders and repos', ws: '2', agent: 'cline', status: 'closed', pct: 100, blocker: 'none' },
+  { id: 'TGGB-0003', title: 'Verify GitHub auth and sync', ws: '3', agent: 'cline', status: 'closed', pct: 100, blocker: 'none' },
+  { id: 'TGGB-0004', title: 'Recover and preserve unpublished dev work', ws: '4', agent: 'cline', status: 'in-progress', pct: 30, blocker: 'none' },
+  { id: 'TGGB-0005', title: 'Create shared agent instructions and project memory', ws: '5', agent: 'cline', status: 'in-progress', pct: 70, blocker: 'none' },
+  { id: 'TGGB-0006', title: 'Build GitHub task assignment and reporting system', ws: '6', agent: 'cline', status: 'in-progress', pct: 40, blocker: 'none' },
+  { id: 'TGGB-0007', title: 'Implement local build and testing capabilities', ws: '7', agent: 'cline', status: 'open', pct: 0, blocker: 'none' },
+  { id: 'TGGB-0008', title: 'Create TGG agent coordination dashboard', ws: '8', agent: 'cline', status: 'open', pct: 0, blocker: 'none' },
+  { id: 'TGGB-0009', title: 'Establish branches and workspaces per AI agent', ws: '9', agent: 'cline', status: 'open', pct: 0, blocker: 'none' },
+  { id: 'TGGB-0010', title: 'Connect bridge with TGG OS and TGG Autopilot', ws: '10', agent: 'cline', status: 'open', pct: 0, blocker: 'none' },
+  { id: 'TGGB-0011', title: 'Restricted local task runner with audit log and stop switch', ws: '11', agent: 'cline', status: 'open', pct: 0, blocker: 'none' },
+  { id: 'TGGB-0012', title: 'TGG World 2027 graphics/gameplay/storylines/Android', ws: '12', agent: 'cline', status: 'open', pct: 0, blocker: 'none' },
+  { id: 'TGGB-0013', title: 'Run regression tests and prepare verified PRs', ws: '13', agent: 'cline', status: 'open', pct: 0, blocker: 'none' },
+  { id: 'TGGB-0014', title: 'Create persistent Cline project rules', ws: '14', agent: 'cline', status: 'closed', pct: 100, blocker: 'none' }
+];
+
+function statusClass(s) { return 'status ' + s; }
+function pctClass(p) { return 'pct ' + (p >= 70 ? 'high' : p >= 30 ? 'med' : 'low'); }
+
+function renderAgents() {
+  const el = document.getElementById('agents');
+  el.innerHTML = AGENTS.map(a => `
+    <div class="agent-chip"><span class="dot ${a === 'cline' ? '' : 'offline'}"></span>${a}</div>
+  `).join('');
+}
+
+function renderTasks() {
+  const tbody = document.getElementById('tasks');
+  tbody.innerHTML = TASKS.map(t => `
+    <tr>
+      <td><code>${t.id}</code></td>
+      <td>${t.title}</td>
+      <td><span class="workstream">WS${t.ws}</span></td>
+      <td><span class="agent-chip" style="display:inline"><span class="dot ${t.agent === 'cline' ? '' : 'offline'}"></span>${t.agent}</span></td>
+      <td><span class="${statusClass(t.status)}">${t.status}</span></td>
+      <td><span class="${pctClass(t.pct)}">${t.pct}%</span></td>
+      <td class="muted">${t.blocker}</td>
+    </tr>
+  `).join('');
+}
+
+function renderAudit() {
+  const el = document.getElementById('audit');
+  el.textContent = 'Audit log loads from task-runner/audit-log.jsonl on refresh.\n(Read-only dashboard — operations execute via the task runner CLI.)';
+}
+
+function runOp(opId, arg) {
+  const btn = event ? event.currentTarget : null;
+  if (btn) { btn.textContent = 'Running...'; btn.disabled = true; }
+  try {
+    alert('Approved op "' + opId + '"' + (arg ? ' with arg: ' + arg : '') + '\n\nExecute locally:\nnode task-runner/runner.mjs ' + opId + (arg ? ' ' + arg : ''));
+  } finally {
+    if (btn) { btn.textContent = btn.dataset.label || 'Action'; btn.disabled = false; }
+  }
+}
+
+function refreshData() {
+  renderAgents();
+  renderTasks();
+  renderAudit();
+}
+
+function activateStopSwitch() {
+  if (confirm('Activate the STOP switch? This halts all task-runner operations until removed.')) {
+    alert('STOP switch: create task-runner/STOP file to halt all runner operations. Remove the file to resume.');
+  }
+}
+
+function viewReports() {
+  alert('Reports are published to reports/ and to GitHub Issues/PRs. Open reports/SESSION-<date>.md for session summaries.');
+}
+
+document.querySelectorAll('.btn').forEach(b => { b.dataset.label = b.textContent; });
+
+refreshData();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "tgg-dev-bridge-dashboard",
+  "version": "1.0.0",
+  "description": "TGG Development Bridge — Agent Coordination Dashboard",
+  "private": true,
+  "scripts": {
+    "start": "serve -l 3000 public",
+    "build": "echo 'Static dashboard — no build step'"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}
