@@ -3,11 +3,17 @@ on:
   pull_request:
     paths:
       - 'gravity/**'
+      - 'vite.config.ts'
+      - 'package*.json'
+      - 'src/**'
       - '.github/workflows/gravity.yml'
   push:
     branches: [main, feat/gravity-task-foundation]
     paths:
       - 'gravity/**'
+      - 'vite.config.ts'
+      - 'package*.json'
+      - 'src/**'
       - '.github/workflows/gravity.yml'
 permissions:
   contents: read
@@ -21,3 +27,6 @@ jobs:
         with:
           node-version: '22'
       - run: node --test gravity/*.test.mjs
+      - run: npm ci
+      - run: npm run build
+      - run: test -s dist/gravity/index.html
