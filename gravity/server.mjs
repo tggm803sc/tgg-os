@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {timingSafeEqual,createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {queue} from './queue.mjs';
-export function makeServer({token,origin,store,repositories}){
+export function makeServer({token,origin,store,repositories,planning=false}){
  if(typeof token!=='string'||token.length<32)throw new Error('Strong session token required');
  const hash=x=>createHash('sha256').update(x).digest();
  const q=queue(store,repositories);
@@ -12,7 +12,7 @@ export function makeServer({token,origin,store,repositories}){
  if(req.method==='OPTIONS'){res.writeHead(req.headers.origin===origin?204:403);return res.end();}
  if(!timingSafeEqual(hash(req.headers.authorization??''),hash('Bearer '+token)))return reply(401,{error:'Unauthorized'});
  try{
- if(req.method==='GET'&&req.url==='/v1/health')return reply(200,{status:'online',execution:false,capabilities:['queue']});
+ if(req.method==='GET'&&req.url==='/v1/health')return reply(200,{status:'online',execution:false,capabilities:planning?['queue','proposal']:['queue']});
  if(req.method==='POST'&&req.url==='/v1/jobs'){
  let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>100000)return reply(413,{error:'Too large'});}
  const j=q.submit(JSON.parse(body));return reply(200,{clientTaskId:j.clientTaskId,repository:j.repository,jobId:j.jobId,status:j.status});
