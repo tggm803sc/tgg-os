@@ -9,6 +9,7 @@ const allowedHosts = (process.env.__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS ?? '')
 
 export default defineConfig({
   plugins: [react()],
+  build: { rollupOptions: { input: { main: 'index.html', gravity: 'gravity/index.html' } } },
   server: {
     host: '0.0.0.0',
     port: 3002,
