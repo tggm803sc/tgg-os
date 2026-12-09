@@ -16,7 +16,7 @@ export function workerClient({origin,token,fetcher=globalThis.fetch}) {
    return applyReceipt(draft,receipt);
   },
   async status(jobId){
-   if(typeof jobId!=='string'||!jobId.trim()) throw new Error('Job ID required');
+   if(typeof jobId!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(jobId)) throw new Error('Job ID required');
    const result=await request('/v1/jobs/'+encodeURIComponent(jobId));
    if(result.jobId!==jobId) throw new Error('Mismatched job');
    return result;
