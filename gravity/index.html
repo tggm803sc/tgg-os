@@ -1,15 +1,187 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TGG Gravity</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101522"><style>body{font:16px system-ui;background:#101522;color:#eef2ff;margin:0}main{max-width:680px;margin:auto;padding:20px}label{display:block;margin:16px 0 6px}input,textarea,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:1px solid #64748b}input,textarea{background:#20283a;color:white}button{background:#c7d2fe;color:#101522;margin:8px 0;min-height:48px}article{background:#20283a;padding:12px;margin:12px 0;border-radius:8px;overflow-wrap:anywhere}textarea{min-height:120px}p{white-space:pre-wrap}</style></head><body><main><h1>TGG Gravity</h1><p>Android development workspace</p><p id="state" role="status">Offline drafts only — no worker connected.</p><form id="compose"><label for="repo">Repository</label><input id="repo" value="tggm803sc/tggm" required><label for="prompt">Development assignment</label><textarea id="prompt" required maxlength="20000"></textarea><button>Save local draft</button></form><h2>Worker connection</h2><form id="connect"><label for="origin">Trusted HTTPS worker origin</label><input id="origin" type="url" required placeholder="https://worker.example.com"><label for="token">Session token (not saved)</label><input id="token" type="password" required autocomplete="off"><button>Check connection</button></form><button id="disconnect">Disconnect worker</button><h2>Worker proposal (not executed)</h2><p id="proposal" style="overflow-wrap:anywhere"></p><h2>Saved assignments</h2><section id="drafts"></section></main><script type="module">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TGG Gravity</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#101522">
+<style>
+body{font:16px system-ui;background:#101522;color:#eef2ff;margin:0}
+main{max-width:680px;margin:auto;padding:20px}
+label{display:block;margin:16px 0 6px}
+input,textarea,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:1px solid #64748b}
+input,textarea{background:#20283a;color:white}
+button{background:#c7d2fe;color:#101522;margin:8px 0;min-height:48px}
+button:disabled{opacity:.55}
+article{background:#20283a;padding:12px;margin:12px 0;border-radius:8px;overflow-wrap:anywhere}
+textarea{min-height:120px}
+p{white-space:pre-wrap}
+.row{display:flex;gap:8px}
+.row button{margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>TGG Gravity</h1>
+<p>Android development workspace</p>
+<p id="state" role="status">Offline drafts only — no worker connected.</p>
+
+<form id="compose">
+<label for="repo">Repository</label>
+<input id="repo" value="tggm803sc/tggm" required>
+<label for="prompt">Development assignment</label>
+<textarea id="prompt" required maxlength="20000"></textarea>
+<button>Save local draft</button>
+</form>
+
+<h2>Worker connection</h2>
+<form id="connect">
+<label for="origin">Trusted HTTPS worker origin</label>
+<input id="origin" type="url" required placeholder="https://worker.example.com">
+<label for="token">Session token (not saved)</label>
+<input id="token" type="password" required autocomplete="off">
+<button>Check connection</button>
+</form>
+<button id="disconnect">Disconnect worker</button>
+
+<h2>Worker proposal (not executed)</h2>
+<p id="proposal" style="overflow-wrap:anywhere"></p>
+<p id="review-state" role="status">No proposal loaded.</p>
+<label for="note">Review note (optional)</label>
+<textarea id="note" maxlength="2000"></textarea>
+<div class="row">
+<button id="approve" disabled>Approve proposal</button>
+<button id="reject" disabled>Reject proposal</button>
+</div>
+
+<h2>Saved assignments</h2>
+<section id="drafts"></section>
+</main>
+<script type="module">
 import {createDraft,loadDrafts,saveDrafts} from './task.mjs';
 import {workerClient} from './worker.mjs';
-let worker=null, generation=0;
+import {loadReviews,saveReviews,recordReview,latestReview} from './review.mjs';
+
+let worker=null,generation=0;
 const pending=new Set();
 const receiptKey=(origin,id)=>'tgg.gravity.receipt.v1:'+origin+':'+id;
 let connectedOrigin='';
 const el=id=>document.getElementById(id);
-let drafts=[],available=true;
-function render(){el('drafts').replaceChildren();for(const d of drafts){const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p'),b=document.createElement('button');h.textContent=d.repository+' · Draft';p.textContent=d.prompt;b.textContent='Delete draft';b.disabled=!available;b.onclick=()=>{try{const next=drafts.filter(x=>x.id!==d.id);saveDrafts(localStorage,next);drafts=next;render()}catch(e){el('state').textContent=e.message}};a.append(h,p,b);if(worker){const send=document.createElement('button');const client=worker, origin=connectedOrigin, key=receiptKey(origin,d.id);let jobId=null;try{jobId=localStorage.getItem(key)}catch{}send.textContent=jobId?'Refresh job status':'Submit to worker';send.disabled=pending.has(key);send.onclick=async()=>{if(pending.has(key))return;pending.add(key);send.disabled=true;b.disabled=true;try{if(!jobId){const result=await client.submit(d);jobId=result.jobId;localStorage.setItem(key,jobId)}const status=await client.status(jobId);if(worker===client){el('state').textContent='Job '+jobId+' · '+String(status.status)+' (worker reported)';if(status.proposal?.kind==='proposal'&&typeof status.proposal.plan==='string'){el('proposal').textContent=status.proposal.plan;}else{el('proposal').textContent='';}}}catch(e){if(worker===client)el('state').textContent='Job state not confirmed: '+e.message;}finally{pending.delete(key);render()}};a.append(send)}el('drafts').append(a)}}
-try{drafts=loadDrafts(localStorage)}catch(e){available=false;el('state').textContent='Draft storage unavailable or damaged. Existing data preserved.';el('compose').querySelector('button').disabled=true}render();
-el('compose').onsubmit=e=>{e.preventDefault();if(!available)return;try{const d=createDraft({id:crypto.randomUUID(),repository:el('repo').value,prompt:el('prompt').value});const next=[d,...drafts];saveDrafts(localStorage,next);drafts=next;el('prompt').value='';el('state').textContent='Draft saved locally. No worker connected.';render()}catch(e){el('state').textContent=e.message}};
-el('connect').onsubmit=async e=>{e.preventDefault();const attempt=++generation;worker=null;render();try{const requestedOrigin=new URL(el('origin').value).origin;const candidate=workerClient({origin:el('origin').value,token:el('token').value});el('token').value='';const health=await candidate.health();if(health.status!=='online'||!Array.isArray(health.capabilities)||!health.capabilities.includes('queue'))throw Error('Incompatible worker');if(attempt!==generation)return;worker=candidate;connectedOrigin=requestedOrigin;el('state').textContent=health.capabilities.includes('proposal')?'Worker connected. AI planning configured; model availability unverified.':'Worker connected. Queue only; AI planning not configured.';render()}catch(e){if(attempt===generation)el('state').textContent='Connection failed: '+e.message}};el('disconnect').onclick=()=>{generation++;worker=null;el('proposal').textContent='';el('token').value='';el('state').textContent='Disconnected. Local drafts retained.';render()};
+let drafts=[],reviews=[],available=true,reviewAvailable=true,current=null;
+
+function reviewText(review){
+ if(!review)return 'Not reviewed on this device.';
+ const when=new Date(review.reviewedAt).toISOString();
+ return 'Reviewed on this device: '+review.decision+' at '+when+(review.note?' · '+review.note:'');
+}
+function renderReview(){
+ const enabled=Boolean(worker)&&reviewAvailable&&Boolean(current);
+ el('approve').disabled=!enabled;
+ el('reject').disabled=!enabled;
+ el('review-state').textContent=current
+  ? reviewText(latestReview(reviews,{origin:current.origin,jobId:current.jobId}))
+  : 'No proposal loaded.';
+}
+function render(){
+ el('drafts').replaceChildren();
+ for(const d of drafts){
+  const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p'),b=document.createElement('button');
+  h.textContent=d.repository+' · Draft';
+  p.textContent=d.prompt;
+  b.textContent='Delete draft';
+  b.disabled=!available;
+  b.onclick=()=>{try{const next=drafts.filter(x=>x.id!==d.id);saveDrafts(localStorage,next);drafts=next;render()}catch(e){el('state').textContent=e.message}};
+  a.append(h,p,b);
+  if(worker){
+   const send=document.createElement('button');
+   const client=worker,origin=connectedOrigin,key=receiptKey(origin,d.id);
+   let jobId=null;
+   try{jobId=localStorage.getItem(key)}catch{}
+   send.textContent=jobId?'Refresh job status':'Submit to worker';
+   send.disabled=pending.has(key);
+   send.onclick=async()=>{
+    if(pending.has(key))return;
+    pending.add(key);send.disabled=true;b.disabled=true;
+    try{
+     if(!jobId){const result=await client.submit(d);jobId=result.jobId;localStorage.setItem(key,jobId);}
+     const status=await client.status(jobId);
+     if(worker===client){
+      el('state').textContent='Job '+jobId+' · '+String(status.status)+' (worker reported)';
+      if(status.proposal?.kind==='proposal'&&typeof status.proposal.plan==='string'){
+       el('proposal').textContent=status.proposal.plan;
+       current={jobId,repository:d.repository,origin};
+      }else{
+       el('proposal').textContent='';
+       current=null;
+      }
+      renderReview();
+     }
+    }catch(e){if(worker===client)el('state').textContent='Job state not confirmed: '+e.message;}
+    finally{pending.delete(key);render()}
+   };
+   a.append(send);
+  }
+  el('drafts').append(a);
+ }
+}
+
+try{drafts=loadDrafts(localStorage)}catch(e){available=false;el('state').textContent='Draft storage unavailable or damaged. Existing data preserved.';el('compose').querySelector('button').disabled=true}
+try{reviews=loadReviews(localStorage)}catch(e){reviewAvailable=false;el('review-state').textContent='Review storage unavailable or damaged. No review will be saved.'}
+render();renderReview();
+
+el('compose').onsubmit=e=>{
+ e.preventDefault();
+ if(!available)return;
+ try{
+  const d=createDraft({id:crypto.randomUUID(),repository:el('repo').value,prompt:el('prompt').value});
+  const next=[d,...drafts];saveDrafts(localStorage,next);drafts=next;
+  el('prompt').value='';
+  el('state').textContent='Draft saved locally. No worker connected.';
+  render();
+ }catch(e){el('state').textContent=e.message}
+};
+
+el('connect').onsubmit=async e=>{
+ e.preventDefault();
+ const attempt=++generation;
+ worker=null;render();
+ try{
+  const requestedOrigin=new URL(el('origin').value).origin;
+  const candidate=workerClient({origin:el('origin').value,token:el('token').value});
+  el('token').value='';
+  const health=await candidate.health();
+  if(health.status!=='online'||!Array.isArray(health.capabilities)||!health.capabilities.includes('queue'))throw Error('Incompatible worker');
+  if(attempt!==generation)return;
+  worker=candidate;connectedOrigin=requestedOrigin;
+  el('state').textContent=health.capabilities.includes('proposal')
+   ?'Worker connected. AI planning configured; model availability unverified.'
+   :'Worker connected. Queue only; AI planning not configured.';
+  render();
+ }catch(e){if(attempt===generation)el('state').textContent='Connection failed: '+e.message}
+  renderReview();
+};
+
+el('approve').onclick=()=>decide('approved');
+el('reject').onclick=()=>decide('rejected');
+function decide(decision){
+ if(!current||!reviewAvailable)return;
+ try{
+  const next=recordReview(reviews,{jobId:current.jobId,repository:current.repository,origin:current.origin,decision,note:el('note').value});
+  saveReviews(localStorage,next);reviews=next;el('note').value='';
+  el('state').textContent='Decision saved on this device. Gravity does not execute proposals.';
+  renderReview();
+ }catch(e){el('state').textContent='Decision not saved: '+e.message}
+}
+
+el('disconnect').onclick=()=>{
+ generation++;worker=null;current=null;
+ el('proposal').textContent='';el('token').value='';
+ el('state').textContent='Disconnected. Local drafts retained.';
+ render();renderReview();
+};
+
 if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Gravity offline cache unavailable'));
-</script></body></html>
+</script>
+</body>
+</html>
