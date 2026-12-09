@@ -72,6 +72,7 @@ export default function Hub({ onOpenDeploy, onOpenProduction, onBack, onOpenSnap
         <h2>Build it here. Ship it through TGG.</h2>
         <p>TGG Source, Projects, CI and Deploy are being connected as one owned workflow. Existing project code stays in its own repository and release boundary.</p>
         <button type="button" className="control-primary" onClick={onOpenProduction}>Production Headquarters</button>
+        <a className="control-secondary" href="./gravity/index.html">Open TGG Gravity <span>Queue workspace</span></a>
         <button type="button" className="control-secondary" onClick={onOpenDeploy}>Open TGG Deploy <span>↗</span></button>
       </Panel>
 
