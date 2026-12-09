@@ -20,3 +20,5 @@ test('HTTP failure does not mark draft submitted',async()=>{
  const client=workerClient({origin:'https://example.com',token:'test',fetcher:async()=>({ok:false,status:503})});
  await assert.rejects(client.submit(draft),/503/);assert.equal(draft.status,'draft');
 });
+
+test('ambiguous job paths never reach transport',async()=>{let calls=0;const client=workerClient({origin:'https://example.com',token:'test',fetcher:async()=>{calls++;throw Error('unexpected')}});for(const id of ['..','.','a/b','%2e%2e'])await assert.rejects(client.status(id));assert.equal(calls,0);});
