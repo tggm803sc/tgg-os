@@ -94,9 +94,10 @@ export default function Hub({ onOpenDeploy, onOpenProduction, onBack, onOpenSnap
 
       <Panel>
         <div className="control-section-head">
-          <h2>TGG apps</h2>
+          <h2>ONE TGG product directory</h2>
         </div>
-        <label className="hub-app-search" htmlFor="hub-app-search">Search apps</label>
+        <p>Discovery entries need release verification. Only existing configured launch targets can be opened.</p>
+        <label className="hub-app-search" htmlFor="hub-app-search">Search products</label>
         <input id="hub-app-search" className="hub-app-search-input" type="search" value={appQuery}
           onChange={(event) => setAppQuery(event.currentTarget.value)} />
         <div className="hub-links">
@@ -105,7 +106,7 @@ export default function Hub({ onOpenDeploy, onOpenProduction, onBack, onOpenSnap
             if (app.status === 'in-os') {
               return <button key={app.name} type="button" className="control-secondary" onClick={onOpenSnap}>{label}</button>;
             }
-            if (app.status === 'offline' || !app.url) {
+            if (app.status === 'offline' || app.status === 'recovery' || !app.url) {
               return <span key={app.name} className="control-secondary hub-app-unavailable">{label}</span>;
             }
             return <a key={app.name} href={app.url} target="_blank" rel="noreferrer">{label}</a>;

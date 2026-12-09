@@ -1,4 +1,6 @@
-export type SuiteStatus = 'in-os' | 'live' | 'offline' | 'device';
+import { RECOVERY_APPS } from './recoveryCatalog';
+
+export type SuiteStatus = 'in-os' | 'live' | 'offline' | 'device' | 'recovery';
 
 export interface SuiteApp {
   name: string;
@@ -114,6 +116,7 @@ export const SUITE_APPS: SuiteApp[] = [
     url: 'https://trugogettamixtapes.blogspot.com/p/mixtape.html',
     status: 'live',
   },
+  ...RECOVERY_APPS,
 ];
 
 export const LIVE_APPS = SUITE_APPS.filter((app) => app.status === 'live');
@@ -138,5 +141,6 @@ export function statusLabel(status: SuiteStatus): string {
   if (status === 'in-os') return 'Inside';
   if (status === 'live') return 'Live';
   if (status === 'device') return 'On phone';
+  if (status === 'recovery') return 'Verify release';
   return 'Parked';
 }
