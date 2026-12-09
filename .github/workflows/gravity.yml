@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'gravity/**'
+      - 'public/gravity/**'
       - 'vite.config.ts'
       - 'package*.json'
       - 'src/**'
@@ -11,6 +12,7 @@ on:
     branches: [main, feat/gravity-task-foundation]
     paths:
       - 'gravity/**'
+      - 'public/gravity/**'
       - 'vite.config.ts'
       - 'package*.json'
       - 'src/**'
@@ -29,4 +31,7 @@ jobs:
       - run: node --test gravity/*.test.mjs
       - run: npm ci
       - run: npm run build
-      - run: test -s dist/gravity/index.html
+      - run: |
+          test -s dist/gravity/index.html
+          test -s dist/gravity/sw.js
+          node --check dist/gravity/sw.js
