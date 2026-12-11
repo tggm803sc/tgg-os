@@ -76,24 +76,45 @@ test('a directory answer is refused instead of returning empty content', async (
   await assert.rejects(() => port.readFile('world/src'), /is a directory/);
 });
 
-test('a Builder job runs through the port: checkpoint, write, rollback', async () => {
+test('a single Builder edit runs through the port and can roll back', async () => {
   const engine = fakeEngine({ 'world/src/a.js': 'old\n' });
   const port = portFor(engine);
-  const applied = await applyPatch(job(), [
-    { path: 'world/src/a.js', content: 'new\n' },
-    { path: 'world/src/b.js', content: 'fresh\n' },
-  ], { port });
+  const applied = await applyPatch(job(), [{ path: 'world/src/a.js', content: 'new\n' }], { port });
   assert.equal(applied.ok, true);
   assert.equal(engine.store.get('world/src/a.js'), 'new\n');
-
-  // The fake engine cannot delete, so the whole rollback is refused before
-  // anything is written: no half-restored branch.
   const back = await rollback(applied.job, applied.checkpoint.id, { port });
-  assert.equal(back.ok, false);
-  assert.match(back.reason, /cannot delete/i);
-  assert.equal(engine.store.get('world/src/a.js'), 'new\n');
-  assert.equal(engine.store.has('world/src/b.js'), true);
-  assert.equal(back.job, undefined);
+  assert.equal(back.ok, true);
+  assert.equal(engine.store.get('world/src/a.js'), 'old\n');
+});
+
+test('non-atomic multi-file patches and mismatched branch ports refuse before I/O', async () => {
+  const engine = fakeEngine();
+  const batch = await applyPatch(job(), [
+    { path: 'world/src/a.js', content: 'a' },
+    { path: 'world/src/b.js', content: 'b' },
+  ], { port: portFor(engine) });
+  assert.match(batch.reason, /atomically/);
+  const mismatched = await applyPatch(job(), [{ path: 'world/src/a.js', content: 'a' }],
+    { port: portFor(engine, 'feat/other') });
+  assert.match(mismatched.reason, /does not match/);
+  assert.equal(engine.calls.length, 0);
+  assert.throws(() => portFor(engine, 'main'), /protected branch/);
+});
+
+test('the port refuses unexpected content rather than checkpointing an empty file', async () => {
+  const port = portFor({ ...fakeEngine(), contents: async () => ({ status: 200, data: { sha: 'x' } }) });
+  await assert.rejects(() => port.readFile('world/src/a.js'), /checkpoint/);
+  const invalid = portFor({ ...fakeEngine(), contents: async () => ({ status: 422 }) });
+  await assert.rejects(() => invalid.readFile('world/src/a.js'), /422/);
+});
+
+test('a host delete failure cannot report a successful rollback', async () => {
+  const engine = fakeEngine();
+  engine.deleteFile = async () => ({ status: 503, ok: false });
+  const port = portFor(engine);
+  const applied = await applyPatch(job(), [{ path: 'world/src/new.js', content: 'a' }], { port });
+  assert.equal(applied.ok, true);
+  await assert.rejects(() => rollback(applied.job, applied.checkpoint.id, { port }), /503/);
 });
 
 test('the port never writes outside the job scope', async () => {

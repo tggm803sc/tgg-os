@@ -13,6 +13,8 @@
  * passes the client and the token, and the token never reaches a log line.
  */
 
+import { PROTECTED_BRANCHES } from './builder.mjs';
+
 /** Base64 decode that also tolerates the line breaks the contents API adds. */
 function decodeBase64(value) {
   const text = String(value ?? '').replace(/\s+/g, '');
@@ -21,7 +23,7 @@ function decodeBase64(value) {
   return atob(text);
 }
 
-const isNotFound = (result) => result && (result.status === 404 || result.status === 422);
+const isNotFound = (result) => result?.status === 404;
 
 /**
  * Build the port Builder needs from the Forge contents writer.
@@ -40,7 +42,14 @@ export function forgeContentsPort({ engine, owner, name, token, ref, message = '
   }
   if (typeof ref !== 'string' || !ref) throw new Error('The port needs a branch to write to');
 
+  if (PROTECTED_BRANCHES.includes(ref.trim().replace(/^refs\/heads\//, ''))) {
+    throw new Error('The contents port cannot write to a protected branch');
+  }
+  const target = Object.freeze({ repo: owner + '/' + name, branch: ref });
   const port = {
+    target,
+    // putFile commits one file at a time. Do not claim atomic multi-file writes.
+    maxFilesPerWrite: 1,
     async readFile(path) {
       const result = await engine.contents(token, owner, name, { path, ref });
       if (isNotFound(result)) return null;
@@ -49,9 +58,13 @@ export function forgeContentsPort({ engine, owner, name, token, ref, message = '
       }
       const data = result.data;
       if (Array.isArray(data)) throw new Error(`${path} is a directory, not a file`);
-      return typeof data.content === 'string' ? decodeBase64(data.content) : '';
+      if (typeof data.content !== 'string' || (data.encoding && data.encoding !== 'base64')) {
+        throw new Error(`Cannot checkpoint ${path}: host did not return inline file content`);
+      }
+      return decodeBase64(data.content);
     },
     async writeFiles(files) {
+      if (files.length !== 1) throw new Error('The contents port writes exactly one file per patch.');
       for (const file of files) {
         const written = await engine.putFile(token, owner, name, {
           path: file.path,
@@ -67,8 +80,15 @@ export function forgeContentsPort({ engine, owner, name, token, ref, message = '
   };
 
   const remove = engineDelete || (typeof engine.deleteFile === 'function' ? (paths) => engine.deleteFile(token, owner, name, { paths, ref }) : null);
-  if (remove) port.deleteFiles = async (paths) => remove(paths);
-  return port;
+  if (remove) port.deleteFiles = async (paths) => {
+    if (paths.length !== 1) throw new Error('The contents port deletes exactly one file.');
+    const result = await remove(paths);
+    if (!result || result.ok === false || (result.status && result.status >= 300)) {
+      throw new Error(`Cannot delete ${paths[0]}: the host answered ${result?.status}`);
+    }
+    return result;
+  };
+  return Object.freeze(port);
 }
 
 /**
