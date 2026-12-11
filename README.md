@@ -48,3 +48,12 @@ issue URL preparation, import of 26 operator records, reload persistence and
 horizontal layout. No page exceptions were reported. Physical Android acceptance
 remains pending. The main CI run is 47921976646, and the official Pages deployment
 is blocked at 47921976682 by the repository Pages configuration.
+
+### Windows Studio Shell entry
+
+The [Windows launch files](windows-studio-shell/) open this same TGG OS home in
+the default browser. The Home and Hub product lists share `src/suite.ts`; use
+the **Gaming Studio Builder** preview card to open Game Production Supervisor.
+Direct Hub link: https://tggm803sc.github.io/tgg-os/#hub (available after this
+change is deployed). Optional local checks call the existing Windows Studio
+Cloud launcher, not a second install or sign-in.

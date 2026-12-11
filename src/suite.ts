@@ -1,6 +1,6 @@
 import { RECOVERY_APPS } from './recoveryCatalog';
 
-export type SuiteStatus = 'in-os' | 'live' | 'offline' | 'device' | 'recovery';
+export type SuiteStatus = 'in-os' | 'live' | 'preview' | 'offline' | 'device' | 'recovery';
 
 export interface SuiteApp {
   name: string;
@@ -33,6 +33,16 @@ export const SUITE_APPS: SuiteApp[] = [
     tint: '#7cffb2',
     url: 'https://tggm803sc.github.io/tggm/world/world.html',
     status: 'live',
+  },
+  {
+    name: 'Gaming Studio Builder',
+    blurb: 'Game Production Supervisor: project tasks, portable packs and a link to World Builder.',
+    tag: 'Build',
+    icon: '🧱',
+    tint: '#77dbff',
+    url: 'https://tggm803sc.github.io/tggm/world/game-studio/index.html',
+    status: 'preview',
+    dockLabel: 'Builder',
   },
   {
     name: 'TGG World VM',
@@ -123,7 +133,7 @@ export const LIVE_APPS = SUITE_APPS.filter((app) => app.status === 'live');
 
 /** Apps the dock can launch: the hosted ones plus anything with its own store link. */
 export const DOCK_APPS = SUITE_APPS.filter(
-  (app) => app.status === 'live' || app.status === 'device',
+  (app) => app.status === 'live' || app.status === 'preview' || app.status === 'device',
 );
 
 import apkMeta from './apk-meta.json';
@@ -139,8 +149,9 @@ export const STUDIO_APK_PACKAGE = apkMeta.package;
 
 export function statusLabel(status: SuiteStatus): string {
   if (status === 'in-os') return 'Inside';
-  if (status === 'live') return 'Live';
+  if (status === 'live') return 'Open';
+  if (status === 'preview') return 'Preview';
   if (status === 'device') return 'On phone';
-  if (status === 'recovery') return 'Verify release';
-  return 'Parked';
+  if (status === 'recovery') return 'Pending release';
+  return 'Pending';
 }
