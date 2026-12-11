@@ -141,6 +141,10 @@ export function authorize(job, step = {}) {
   return { ok: true };
 }
 
+function matchesPort(job, port) {
+  return !port.target || (port.target.repo === job.repo && port.target.branch === job.branch);
+}
+
 function checkpointOf(job, at) {
   return { id: `${job.id}:cp:${job.checkpoints.length + 1}`, at, files: [] };
 }
@@ -157,7 +161,11 @@ export async function applyPatch(job, files, { port, at = Date.now() } = {}) {
   if (!port || typeof port.readFile !== 'function' || typeof port.writeFiles !== 'function') {
     return { ok: false, reason: 'A patch needs a port with readFile and writeFiles.' };
   }
+  if (!matchesPort(job, port)) return { ok: false, reason: 'The port repository or branch does not match the job.' };
   const list = Array.isArray(files) ? files : [];
+  if (list.length > (port.maxFilesPerWrite ?? Infinity)) {
+    return { ok: false, reason: 'This port cannot apply multiple files atomically.' };
+  }
   if (list.length === 0) return { ok: false, reason: 'The patch is empty.' };
   if (list.length > MAX_PATCH_FILES) {
     return { ok: false, reason: `A patch is limited to ${MAX_PATCH_FILES} files.` };
@@ -201,6 +209,10 @@ export async function rollback(job, checkpointId, { port, at = Date.now() } = {}
   if (!port || typeof port.writeFiles !== 'function') {
     return { ok: false, reason: 'A rollback needs a port with writeFiles.' };
   }
+  if (!matchesPort(job, port)) return { ok: false, reason: 'The port repository or branch does not match the job.' };
+  if (checkpoint.files.length > (port.maxFilesPerWrite ?? Infinity)) {
+    return { ok: false, reason: 'This port cannot restore multiple files atomically.' };
+  }
   const restored = [];
   const removed = [];
   const write = [];
@@ -211,13 +223,13 @@ export async function rollback(job, checkpointId, { port, at = Date.now() } = {}
       restored.push(file.path);
     }
   }
-  if (write.length) await port.writeFiles(write);
-  if (removed.length) {
-    if (typeof port.deleteFiles !== 'function') {
-      return { ok: false, reason: 'The port cannot delete, so a new file cannot be removed.' };
-    }
-    await port.deleteFiles(removed);
+  // Check the whole rollback is possible before writing anything: a branch
+  // half restored is worse than a refusal that names the reason.
+  if (removed.length && typeof port.deleteFiles !== 'function') {
+    return { ok: false, reason: 'The port cannot delete, so a new file cannot be removed.' };
   }
+  if (write.length) await port.writeFiles(write);
+  if (removed.length) await port.deleteFiles(removed);
   return {
     ok: true,
     job: {
