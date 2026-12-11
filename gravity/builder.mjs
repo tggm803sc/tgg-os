@@ -211,13 +211,13 @@ export async function rollback(job, checkpointId, { port, at = Date.now() } = {}
       restored.push(file.path);
     }
   }
-  if (write.length) await port.writeFiles(write);
-  if (removed.length) {
-    if (typeof port.deleteFiles !== 'function') {
-      return { ok: false, reason: 'The port cannot delete, so a new file cannot be removed.' };
-    }
-    await port.deleteFiles(removed);
+  // Check the whole rollback is possible before writing anything: a branch
+  // half restored is worse than a refusal that names the reason.
+  if (removed.length && typeof port.deleteFiles !== 'function') {
+    return { ok: false, reason: 'The port cannot delete, so a new file cannot be removed.' };
   }
+  if (write.length) await port.writeFiles(write);
+  if (removed.length) await port.deleteFiles(removed);
   return {
     ok: true,
     job: {
