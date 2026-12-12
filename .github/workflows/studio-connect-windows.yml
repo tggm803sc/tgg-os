@@ -1,0 +1,47 @@
+name: TGG Studio Connect Windows
+on:
+  pull_request:
+    paths:
+      - 'windows-studio-shell/**'
+      - '.github/workflows/studio-connect-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    name: Validate and package Windows Studio Connect
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows PowerShell 5.1 parser, headless check and portable ZIP
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $PWD 'windows-studio-shell'
+          foreach ($script in Get-ChildItem -LiteralPath $dir -Filter '*.ps1') {
+            $tokens = $null
+            $errors = $null
+            $null = [Management.Automation.Language.Parser]::ParseFile($script.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors) { $errors | Out-String | Write-Error }
+          }
+          $result = & (Join-Path $dir 'StudioConnect.ps1') -CheckPackage
+          if ($result.status -ne 'ok' -or !$result.headless) { throw 'Package smoke did not pass.' }
+          $result | ConvertTo-Json -Compress
+          $ui = & (Join-Path $dir 'StudioConnect.ps1') -CheckUi
+          if ($ui.status -ne 'ok' -or !$ui.uiConstructed) { throw 'WinForms construction failed.' }
+          $ui | ConvertTo-Json -Compress
+          New-Item -ItemType Directory 'windows-package' | Out-Null
+          $zip = Join-Path $PWD 'windows-package/TGG-Studio-Connect-Windows.zip'
+          Compress-Archive -Path (Join-Path $dir '*') -DestinationPath $zip
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          ($sha + '  TGG-Studio-Connect-Windows.zip') | Set-Content -Encoding Ascii 'windows-package/SHA256SUMS.txt'
+          Expand-Archive -LiteralPath $zip -DestinationPath 'windows-package-test'
+          $check = & '.\windows-package-test\StudioConnect.ps1' -CheckPackage
+          if ($check.status -ne 'ok') { throw 'Extracted package check failed.' }
+          Write-Host "Studio Connect ZIP SHA256: $sha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TGG-Studio-Connect-Windows
+          path: windows-package/
+          if-no-files-found: error

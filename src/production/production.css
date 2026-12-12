@@ -13,3 +13,10 @@
 .hq-form { display: grid; gap: .75rem; }
 .hq label { display: grid; gap: .3rem; max-width: 38rem; }
 .hq input, .hq select, .hq textarea { width: 100%; font: inherit; color: #eef3ff; background: #172238; border: 1px solid #657896; border-radius: .35rem; padding: .45rem; }
+
+.hq .hq-studio-kind { color: #bcd4f2; font-size: .875rem; }
+.hq .hq-studio-steps { border-inline-start: 2px solid #657896; padding-inline-start: .75rem; }
+.hq .hq-studio-open { min-height: 44px; display: inline-flex; align-items: center; }
+
+.hq .hq-handoff { display: grid; gap: .5rem; padding-inline-start: 1.5rem; }
+.hq .hq-handoff a { padding-block: .35rem; line-height: 1.9; text-underline-offset: .16em; }

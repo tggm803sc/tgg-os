@@ -1,0 +1,74 @@
+[
+  {
+    "id": "director",
+    "name": "TGG AI Director",
+    "kind": "Inside TGG World",
+    "summary": "Plan and review story, art, audio and other production tasks in the existing director workspace.",
+    "href": "https://tggm803sc.github.io/tggm/world/world.html",
+    "steps": "Open TGG World, select Production in the main menu, then AI directors."
+  },
+  {
+    "id": "gaming",
+    "name": "TGG Hollywood Gaming Studio",
+    "kind": "Browser workspace",
+    "summary": "Open the existing Game Production & Concept Design supervisors: scope a game, make a mission brief, and move into World Builder.",
+    "href": "https://tggm803sc.github.io/tggm/world/game-studio/index.html"
+  },
+  {
+    "id": "film",
+    "name": "TGG Hollywood Film Studio",
+    "kind": "Browser workspace",
+    "summary": "Open the existing Digital Production Supervisor for film slates, phases, budgets and crew planning.",
+    "href": "https://tggm803sc.github.io/tggm/world/film-studio/digital-production.html"
+  },
+  {
+    "id": "agency",
+    "name": "TGG AI Production Agency",
+    "kind": "Inside TGG World",
+    "summary": "Open the separate in-game Agency HQ for project intake, task dispatch and review. Configured models and active workers are separate.",
+    "href": "https://tggm803sc.github.io/tggm/world/world.html",
+    "steps": "Open TGG World, then select Agency HQ in the main menu."
+  },
+  {
+    "id": "universe",
+    "name": "TGG Creative Universe",
+    "kind": "Browser workspace",
+    "summary": "Build, rig and animate assets in the existing Creative Universe.",
+    "href": "https://tggm803sc.github.io/tggm/world/universe.html"
+  },
+  {
+    "id": "builder",
+    "name": "TGG World Builder",
+    "kind": "Browser workspace",
+    "summary": "Build and export game assets with TGG Auto Builder.",
+    "href": "https://tggm803sc.github.io/tggm/world/builder.html"
+  },
+  {
+    "id": "graphics",
+    "name": "TGG Graphics Studio",
+    "kind": "Browser workspace",
+    "summary": "Open the shipped graphics authoring tools.",
+    "href": "https://tggm803sc.github.io/tggm/world/graphics.html"
+  },
+  {
+    "id": "animators",
+    "name": "TGG Animators Supervisor",
+    "kind": "Browser workspace",
+    "summary": "Open the production shot and animation queue.",
+    "href": "https://tggm803sc.github.io/tggm/world/animators-supervisor/index.html"
+  },
+  {
+    "id": "concept",
+    "name": "TGG Concept Designer Supervisor",
+    "kind": "Browser workspace",
+    "summary": "Develop concepts and their handoff packages.",
+    "href": "https://tggm803sc.github.io/tggm/world/film-studio/concept-designer.html"
+  },
+  {
+    "id": "asset",
+    "name": "TGG Studios Asset Review",
+    "kind": "Browser workspace",
+    "summary": "Review the assets and evidence in the studio workflow.",
+    "href": "https://tggm803sc.github.io/tggm/world/film-studio/asset-review.html"
+  }
+]

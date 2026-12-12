@@ -1,8 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import registry from './registry.json';
+import studios from './studioDestinations.json';
 import baseline from '../../public/production-evidence.json';
 import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
+import PreviewBrowser from './PreviewBrowser';
+import PhoneSceneCheck from './PhoneSceneCheck';
 
 const root = 'https://github.com/tggm803sc/';
 const storageKey = 'tgg.hq.operator-registry.v1';
@@ -152,6 +155,30 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     {notice && <p role="status">{notice}</p>}
     {evidence.errors.length > 0 && <details><summary>Evidence collection gaps ({evidence.errors.length})</summary><ul>{evidence.errors.map((error) => <li key={error}>{error}</li>)}</ul></details>}
     {view === 'Executive' && <>
+      <PreviewBrowser />
+      <PhoneSceneCheck />
+      <section className="hub-panel" aria-labelledby="hq-scene-handoff">
+        <h2 id="hq-scene-handoff">Scene brief to playtest</h2>
+        <p>Open the brief, compare it with the playable build, then use the correct release check. These links do not import a project, approve a job or start a worker.</p>
+        <ol className="hq-handoff">
+          <li><strong>Prepare the scene.</strong> <a href="https://github.com/tggm803sc/tggm/pull/459" target="_blank" rel="noopener noreferrer">Vault Producer scene brief PR</a>. The brief points to the existing game dialogue, shot notes and the $380 receipt. It is a proposed document, not another game.</li>
+          <li><strong>Check the real game.</strong> <a href={studios.find((studio) => studio.id === 'director')?.href} target="_blank" rel="noopener noreferrer">Play TGG World</a>. Follow the <a href="https://github.com/tggm803sc/tggm/blob/main/world/docs/TGG-OPENING-CHAPTER-QA.md" target="_blank" rel="noopener noreferrer">Opening Chapter QA guide</a>, or read the <a href="https://github.com/tggm803sc/tggm/actions/runs/48945485901" target="_blank" rel="noopener noreferrer">recorded opening touch run</a>. The run used browser emulation, not a physical Android phone.</li>
+          <li><strong>Verify Android separately.</strong> <a href="https://github.com/tggm803sc/tggm/pull/458" target="_blank" rel="noopener noreferrer">Physical Android capture guide PR</a>. A capture procedure is not a hardware result. Keep raw traces on the test device or private workstation.</li>
+          <li><strong>Review the build handoff.</strong> <a href="https://github.com/tggm803sc/tgg-os/pull/38" target="_blank" rel="noopener noreferrer">Scoped Builder pilot PR</a> and its <a href="https://github.com/tggm803sc/tggm/pull/456" target="_blank" rel="noopener noreferrer">first docs-only draft example</a>. The example was published through GitHub after a fixture test. Production worker activation and merges are separate.</li>
+        </ol>
+      </section>
+      <section className="hub-panel" aria-labelledby="hq-studios"><h2 id="hq-studios">Open the TGG studios</h2>
+        <p>Launch the production tools that already ship with TGG World. Each workspace keeps its own projects. Opening a studio does not start an AI worker.</p>
+        <div className="hq-grid">{studios.map((studio) =>
+          <article key={studio.id}>
+            <span className="hq-studio-kind">{studio.kind}</span>
+            <h3>{studio.name}</h3>
+            <p>{studio.summary}</p>
+            {studio.steps && <p className="hq-studio-steps">{studio.steps}</p>}
+            <a className="hq-studio-open" href={studio.href} target="_blank" rel="noopener noreferrer"
+              aria-label={'Open ' + studio.name + ' in a new tab'}>{studio.kind === 'Inside TGG World' ? 'Open TGG World' : 'Open workspace'} ↗</a>
+          </article>)}</div>
+      </section>
       <section className="hub-panel"><h2>Release readiness</h2><p>Five gates at 20 points each. Unscored products lack verified gate evidence. Each link identifies evidence for the audited scope.</p>
         <div className="hq-grid">{registry.products.map((product) => {
           const gates = roster?.privateReadiness.find(({ title }) => title === product.title)?.gates ?? product.gates;
