@@ -24,6 +24,7 @@ try {
   await page.clock.install();
   await page.goto(root+'#production');
   const box=page.getByRole('region',{name:'TGG Preview Browser'});
+  await box.getByRole('button',{name:'Refresh public status'}).tap();
   await box.getByText(main.slice(0,7),{exact:true}).waitFor();
   assert.equal(await box.getByRole('link',{name:/Open live/}).getAttribute('href'),world+'/world.html');
   await box.getByRole('button',{name:'Candidate',exact:true}).tap();

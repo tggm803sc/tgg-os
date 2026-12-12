@@ -59,9 +59,11 @@ const STEP_LABELS:Record<string,string>=Object.freeze({
 export default function PreviewBrowser(){
   const [tab,setTab]=useState<Tab>('Live Game');
   const [revision,setRevision]=useState(0);
+  const [armed,setArmed]=useState(false);
   const [state,setState]=useState<State>({});
   const [busy,setBusy]=useState(false);
   useEffect(()=>{
+    if(!armed)return;
     let closed=false, timer:number|undefined, loading=false, polls=0;
     setState({});
     setBusy(false);
@@ -92,7 +94,7 @@ export default function PreviewBrowser(){
             steps.filter(s=>s.status==='completed').sort((a,b)=>b.number-a.number)[0];
           terminal=run.status==='completed';
           data={...signal(run,latest,Date.now()),latest,status:run.status,
-            step:step?(STEP_LABELS[step.name]??'Reported step '+step.number):job?'No step reported yet':'Public job details unavailable',
+            step:step?(Object.hasOwn(STEP_LABELS,String(step.name))?STEP_LABELS[step.name]:'Reported step '+step.number):job?'No step reported yet':'Public job details unavailable',
             event:['pull_request','push','workflow_dispatch'].includes(run.event)?run.event:'Not reported'};
         }
       }
@@ -111,18 +113,18 @@ export default function PreviewBrowser(){
     document.addEventListener('visibilitychange',onVisibility);
     void update();
     return()=>{closed=true;clear();document.removeEventListener('visibilitychange',onVisibility);};
-  },[tab,revision]);
+  },[tab,revision,armed]);
   const data=state.data;
   return <section className="hub-panel tgg-preview-browser" aria-labelledby="tgg-preview-browser">
     <h2 id="tgg-preview-browser">TGG Preview Browser</h2>
     <p>Open the playable game and watch public build tests. No private worker or live developer screen is connected.</p>
     <div className="tgg-preview-tabs" role="group" aria-label="Preview sections">
-      {TABS.map(name=><button key={name} type="button" aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}</button>)}
+      {TABS.map(name=><button key={name} type="button" aria-pressed={tab===name} onClick={()=>{setArmed(true);setTab(name);}}>{name}</button>)}
     </div>
     <h3>{tab}</h3>
     <div role="status">
       {busy&&!data&&<p>Reading public records…</p>}
-      {!busy&&!data&&<p>No public reading available. This is not a failed test.</p>}
+      {!busy&&!data&&<p>{armed?'No public reading available. This is not a failed test.':'Choose a view or refresh to read public status.'}</p>}
       {state.stale&&<p>The latest poll didn’t return a matching public report. The reading below is the last verified one.</p>}
       {tab==='Live Game'&&data&&<p>Public build <code>{short(data.commit)}</code> · last checked {showTime(state.time??0)}.</p>}
       {tab==='Candidate'&&data&&<p>PR #{PR}: <strong>{data.state}</strong>{data.sameHead?' · monitored revision matches.':' · the monitored revision is no longer the PR head.'}</p>}
@@ -150,6 +152,6 @@ export default function PreviewBrowser(){
       <p>This browser run is not physical Android timing. A missing report is not a stopped studio computer.</p>
       <div className="tgg-preview-actions">{link(GITHUB+'/actions/runs/'+RUN,'Open exact public Actions run')}</div>
     </>}
-    <button type="button" className="tgg-preview-refresh" onClick={()=>setRevision(revision+1)} disabled={busy}>Refresh public status</button>
+    <button type="button" className="tgg-preview-refresh" onClick={()=>{setArmed(true);setRevision(revision+1);}} disabled={busy}>Refresh public status</button>
   </section>;
 }
