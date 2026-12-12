@@ -3,6 +3,8 @@ import {applyPatch,createJob} from './builder.mjs';
 import {claimBuilderJob,forgeContentsPort} from './builder-repo.mjs';
 import {createClaims} from './claims.mjs';
 
+import {observeHandoff} from './hq-handoff.mjs';
+
 const ID=/^[a-z0-9][a-z0-9-]{2,53}$/;
 const COMMIT=/^[a-f0-9]{40}$/;
 const DIGEST=/^[a-f0-9]{64}$/;
@@ -161,8 +163,25 @@ export function assignmentRunner({withStore,host,now=Date.now,workerId='hq-scope
       // A receipt never contains the patch or credentials.
       return {id,repo:i.repo,path:i.path,branch:i.branch,base:i.baseCommit,afterSha256:i.patch.after,approval:i.approval,
         status:r.status,reason:r.reason,stage:r.stage,attempts:r.attempts,check:r.check,commit:r.commit,url:r.url,
-        merge:false,release:false};
+        handoff:r.handoff??null,merge:false,release:false};
     });
   }
-  return {approve:input=>add(approvedAssignment(input)),tick,status};
+  async function observe(id){
+    const source=status(id);
+    if(!source)throw fail('unknown-approved-job');
+    if(!host?.readEvidence)throw fail('github-host-not-configured');
+    const report=await observeHandoff(source,host.readEvidence,host.readPublicBuild);
+    return withStore(store=>{
+      const rows=store.read(), old=rows.find(row=>row.jobId===id);
+      if(!old||old.intent.approval!==source.approval||old.commit!==source.commit||old.status!==source.status)
+        throw fail('handoff-receipt-changed');
+      if(JSON.stringify(old.handoff?.report)===JSON.stringify(report))return {...old.handoff,changed:false};
+      if(JSON.stringify(old.handoff??null)!==JSON.stringify(source.handoff))
+        throw fail('concurrent-handoff-observation');
+      const handoff={report,observedAt:now()};
+      store.write(rows.map(row=>row.jobId===id?{...row,handoff}:row));
+      return {...handoff,changed:true};
+    });
+  }
+  return {approve:input=>add(approvedAssignment(input)),tick,status,observe};
 }

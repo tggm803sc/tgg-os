@@ -1,0 +1,9 @@
+.tgg-preview-browser { min-width: 0; }
+.tgg-preview-tabs,.tgg-preview-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: .8rem; }
+.tgg-preview-tabs button,.tgg-preview-refresh,.tgg-preview-actions a { min-height: 44px; max-width: 100%; }
+.tgg-preview-tabs button[aria-pressed="true"] { outline: 2px solid #90c4fa; outline-offset: 2px; }
+.tgg-preview-actions a { display: inline-flex; align-items: center; }
+.tgg-preview-browser dl { overflow-wrap: anywhere; }
+.tgg-preview-browser dt { font-weight: 700; margin-block-start: .55rem; }
+.tgg-preview-browser dd { margin-inline-start: 0; }
+.tgg-preview-refresh { margin-block-start: .35rem; }

@@ -151,3 +151,19 @@ test('private durable approval wakes existing worker and receipt survives restar
     if(process.platform!=='win32')assert.equal(statSync(filename).mode&0o777,0o600);
   }finally{stop();rmSync(folder,{force:true,recursive:true});}
 });
+
+test('same confirmed handoff observation deduplicates across worker restart',async()=>{
+  const seed=fixture(), withStore=memory();
+  const readEvidence=async(_repo,path)=>path.includes('/check-runs?')?{total_count:1,check_runs:[
+    {id:1,name:'Gravity fixture',head_sha:commit,status:'completed',conclusion:'success'},
+  ]}:{number:999,draft:true,state:'open',head:{sha:commit,ref:'builder/hq-qa-doc-pilot',repo:{full_name:repo}},
+    base:{ref:'main',repo:{full_name:repo}}};
+  const host={...seed.host,readEvidence};
+  const worker=assignmentRunner({withStore,host,now:()=>100});
+  worker.approve(input());await worker.tick();
+  assert.equal((await worker.observe('qa-doc-pilot')).changed,true);
+  const again=assignmentRunner({withStore,host,now:()=>200});
+  assert.equal((await again.observe('qa-doc-pilot')).changed,false);
+  assert.equal(again.status('qa-doc-pilot').handoff.observedAt,100);
+  assert.equal(seed.calls.filter(c=>c.method!=='GET').length,3);
+});

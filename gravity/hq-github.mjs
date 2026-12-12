@@ -42,6 +42,18 @@ export function createHqGithub({token,fetcher=globalThis.fetch}={}){
   };
   return {
     engine,base,
+    async readPublicBuild(repo){
+      if(repo!=='tggm803sc/tggm')return null;
+      const res=await fetcher('https://tggm803sc.github.io/tggm/world/tgg-preview-build.json',{
+        method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000),
+      });
+      if(!res.ok)throw fail('public-build-stamp-unavailable');
+      return res.json();
+    },
+    readEvidence:(repo,path)=>{
+      if(!/^\/(?:pulls\/[1-9][0-9]*|commits\/[a-f0-9]{40}\/check-runs\?per_page=100&filter=latest|deployments\?sha=[a-f0-9]{40}&environment=github-pages&per_page=100|deployments\/[1-9][0-9]*\/statuses\?per_page=100)$/.test(path))throw fail('evidence-route-not-approved');
+      return req(repo,path);
+    },
     async read(repo,c,path){
       const [owner,name]=repo.split('/');
       const f=await contents(owner,name,{path,ref:c});

@@ -1,0 +1,11 @@
+.hq-phone-check { min-width: 0; }
+.hq-phone-check fieldset, .hq-phone-observation { margin-block: 1rem; padding: .75rem; border: 1px solid #39485a; border-radius: .7rem; min-inline-size: 0; }
+.hq-phone-check label { display: grid; gap: .35rem; margin-block: .65rem; }
+.hq-phone-check label.hq-phone-confirm { grid-template-columns: 1.3rem minmax(0, 1fr); align-items: start; min-height: 44px; }
+.hq-phone-check select { width: 100%; min-width: 0; min-height: 44px; border-radius: .5rem; padding: .45rem; background: #1d2835; color: #edf4ff; }
+.hq-phone-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.hq-phone-actions a, .hq-phone-actions button, .hq-phone-check fieldset button { min-height: 44px; max-width: 100%; }
+.hq-phone-actions a { display: inline-flex; align-items: center; }
+.hq-phone-check button:disabled { opacity: .55; cursor: not-allowed; }
+.hq-phone-check dt { font-weight: 650; margin-block-start: .45rem; }
+.hq-phone-check dd { margin-inline-start: 0; overflow-wrap: anywhere; }
