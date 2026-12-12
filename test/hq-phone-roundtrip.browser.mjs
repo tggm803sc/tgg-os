@@ -65,7 +65,7 @@ try {
   await region().getByText(/Not confirmed for this scene/).waitFor();
   assert.equal(await region().getByRole('button',{name:'Save observation on this phone'}).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  assert.deepEqual(requests.sort(),[[api,'GET'],[stamp,'GET'],[api,'GET'],[stamp,'GET']].sort());
+  assert.deepEqual(requests.sort(),Array.from({length:3},()=>[[api,'GET'],[stamp,'GET']]).flat().sort());
   assert.deepEqual(externalWrites,[]);assert.deepEqual(errors,[]);
   console.log('390px touch fixture: draft/build verified, real link opened, return note survived reload, export exact, mismatches held, no external writes.');
 }finally{await browser.close();}

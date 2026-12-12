@@ -29,6 +29,17 @@ async function readPublic(url: string) {
     return response.ok ? await response.json() : null;
   } catch { return null; }
 }
+async function readFacts(): Promise<Facts> {
+    const [draft, stamp] = await Promise.all([readPublic(VAULT.api), readPublic(VAULT.stamp)]);
+    const build = SHA.test(stamp?.commit ?? '') ? String(stamp.commit) : null;
+    return {
+      draft: draft?.number === 459 && draft?.draft === true && draft?.state === 'open' &&
+        draft?.head?.sha === VAULT.head && draft?.head?.repo?.full_name === 'tggm803sc/tggm' &&
+        draft?.html_url === VAULT.pr,
+      build,
+      previewMatches: build === VAULT.baseline,
+    };
+}
 function download(row: LocalResult) {
   const body = {
     schema: 1, kind: 'phone-local-observation', scene: 'vault-producer-scene',
@@ -59,21 +70,21 @@ export default function PhoneSceneCheck() {
   async function check() {
     if (inFlight.current) return;
     inFlight.current = true; setBusy(true); setChecks(false); setOpened(false); setNotice('');
-    const [draft, stamp] = await Promise.all([readPublic(VAULT.api), readPublic(VAULT.stamp)]);
-    const build = SHA.test(stamp?.commit ?? '') ? String(stamp.commit) : null;
-    setFacts({
-      draft: draft?.number === 459 && draft?.draft === true && draft?.state === 'open' &&
-        draft?.head?.sha === VAULT.head && draft?.head?.repo?.full_name === 'tggm803sc/tggm' &&
-        draft?.html_url === VAULT.pr,
-      build,
-      previewMatches: build === VAULT.baseline,
-    });
+    setFacts(await readFacts());
     inFlight.current = false; setBusy(false);
   }
   const canSave = Boolean(facts?.draft && facts.previewMatches && opened && input && (outcome === 'blocked' || checks) && !busy);
-  function save() {
-    if (!canSave) return;
-    if (!input) return;
+  async function save() {
+    if (!canSave || !input || inFlight.current) return;
+    inFlight.current=true;setBusy(true);
+    const returned = await readFacts();
+    setFacts(returned);
+    inFlight.current=false;setBusy(false);
+    if (!returned.draft || !returned.previewMatches) {
+      setOpened(false);
+      setNotice('The draft or playable build changed before return. No observation was attached.');
+      return;
+    }
     const row = { outcome, input, build: VAULT.baseline, checkedAt: new Date().toISOString() } as const;
     try { localStorage.setItem(KEY, JSON.stringify(row)); setNotice('Saved on this browser only. No approval or report was sent.'); }
     catch { setNotice('Browser storage is unavailable. You can still download this observation before leaving.'); }
