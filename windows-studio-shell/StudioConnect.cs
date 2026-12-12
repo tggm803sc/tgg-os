@@ -27,6 +27,7 @@ internal static class StudioConnect {
     internal sealed class Pick {
         internal string Path;
         internal bool Folder;
+        internal bool Detected;
     }
 
     internal static string CheckPath(string path, bool folder) {
@@ -56,6 +57,56 @@ internal static class StudioConnect {
         return full;
     }
 
+    const string LocalAiFile=@"Downloads\TGGBuild\TGG_Local_AI_EXE_Kit\dist\TGGLocalAI\TGGLocalAI.exe";
+    const string UltraFile=@"TGG AI Ultra\TGG AI Ultra.exe";
+
+    static string StandardPath(string basis, string relative) {
+        try {
+            if (String.IsNullOrWhiteSpace(basis) || !Local.IsMatch(basis)) return null;
+            return Path.Combine(basis,relative);
+        } catch (ArgumentException) { return null; }
+    }
+
+    static string[] StandardPaths(string profile,string programs) {
+        return new[]{StandardPath(profile,LocalAiFile),StandardPath(programs,UltraFile)};
+    }
+
+    static Dictionary<string,Pick> DetectKnownApps(string profile,string programs) {
+        var results=new Dictionary<string,Pick>();
+        var candidates=StandardPaths(profile,programs);
+        for (int i=0;i<candidates.Length;i++) {
+            if (candidates[i]==null) continue;
+            try {
+                string path=CheckPath(candidates[i],false);
+                results.Add(Products[i],new Pick {Path=path,Detected=true});
+            } catch (Exception) { /* Missing, blocked or redirected is not detected. */ }
+        }
+        return results;
+    }
+
+    static Pick ManualExe(string source,string selected,string[] installed) {
+        string path=CheckPath(source,false);
+        for (int i=0;i<installed.Length;i++) {
+            if (installed[i]!=null && path.Equals(Path.GetFullPath(installed[i]),StringComparison.OrdinalIgnoreCase) &&
+                selected!=Products[i]) throw new InvalidOperationException("This known executable belongs to "+Products[i]+". Select that product first.");
+        }
+        return new Pick {Path=path};
+    }
+
+    static bool DetectionSelfTest(string profile,string programs,string redirectedProfile) {
+        var found=DetectKnownApps(profile,programs);
+        var expected=StandardPaths(profile,programs);
+        if (found.Count!=2 || found[Products[0]].Path!=expected[0] || found[Products[1]].Path!=expected[1] ||
+            found[Products[0]].Path==found[Products[1]].Path || !found[Products[0]].Detected || !found[Products[1]].Detected) return false;
+        if (DetectKnownApps(Path.Combine(profile,"MissingCase"),Path.Combine(programs,"MissingCase")).Count!=0) return false;
+        if (DetectKnownApps(redirectedProfile,programs).Count!=1 || DetectKnownApps(redirectedProfile,programs).ContainsKey(Products[0])) return false;
+        if (DetectKnownApps(@"\\example.invalid\share",programs).ContainsKey(Products[0])) return false;
+        try { ManualExe(expected[0],Products[1],expected); return false; } catch (InvalidOperationException) { }
+        try { ManualExe(expected[1],Products[0],expected); return false; } catch (InvalidOperationException) { }
+        string summary=Summary(found,new string[0]);
+        return summary.Contains("detected local application") && !summary.Contains("TGGLocalAI.exe") && !summary.Contains("TGG AI Ultra.exe");
+    }
+
     static string Summary(Dictionary<string, Pick> picks, string[] models) {
         var rows = Products.Select(name => {
             Pick p; picks.TryGetValue(name, out p);
@@ -66,7 +117,7 @@ internal static class StudioConnect {
                     if (raw != null && Regex.IsMatch(raw, @"^\d{1,6}(\.\d{1,6}){0,4}$")) version = raw;
                 } catch (Exception) { /* A replaced or unavailable executable has no reported version. */ }
             }
-            return new {product=name, selection=(p == null ? "not selected" : p.Folder ? "local project folder" : "local application"), fileVersion=version};
+            return new {product=name, selection=(p == null ? "not selected" : p.Folder ? "local project folder" : p.Detected ? "detected local application" : "local application"), fileVersion=version};
         });
         var json = new JavaScriptSerializer();
         return "{\r\n  \"schema\": 1,\r\n  \"products\": [\r\n    " +
@@ -206,7 +257,10 @@ internal static class StudioConnect {
             var r=new FlowLayoutPanel {Width=676, Height=41, WrapContents=false};
             body.Controls.Add(r); return r;
         };
-        var picks=new Dictionary<string,Pick>();
+        string profile=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string programs=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string[] installed=StandardPaths(profile,programs);
+        var picks=DetectKnownApps(profile,programs);
         var models=new string[0];
         var summary=new TextBox {Multiline=true, ReadOnly=true, WordWrap=false, Width=673, Height=278, ScrollBars=ScrollBars.Both};
         preview=summary;
@@ -221,13 +275,13 @@ internal static class StudioConnect {
             string url=Links[i];
             ActionButton(web,LinkNames[i],()=>Process.Start(new ProcessStartInfo(url) {UseShellExecute=true}));
         }
-        line("Choose a trusted local EXE or a project folder. Selections are session-only.");
+        line("Installed matches are prefilled. Choose a product and open it, or override manually.");
         var tools=row();
         tools.Controls.Add(product);
         ActionButton(tools,"Choose EXE",delegate {
             using (var file=new OpenFileDialog {Filter="Local applications (*.exe)|*.exe", CheckFileExists=true, RestoreDirectory=true}) {
                 if (file.ShowDialog(form)==DialogResult.OK) {
-                    picks[(string)product.SelectedItem]=new Pick {Path=CheckPath(file.FileName,false), Folder=false};
+                    picks[(string)product.SelectedItem]=ManualExe(file.FileName,(string)product.SelectedItem,installed);
                     refresh();
                 }
             }
@@ -277,6 +331,9 @@ internal static class StudioConnect {
     public static int Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if (args.Length==4 && args[0]=="--self-test-detection") {
+            try { return DetectionSelfTest(args[1],args[2],args[3]) ? 0 : 7; } catch (Exception) { return 7; }
+        }
         if (args.Length==1 && args[0]=="--self-test-bridge") {
             try { return BridgeSelfTest() ? 0 : 6; } catch (Exception) { return 6; }
         }

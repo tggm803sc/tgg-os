@@ -38,6 +38,23 @@ jobs:
           }
           Test-Launcher $exe '--self-test'
           Test-Launcher $exe '--self-test-bridge'
+          $fixture = (New-Item -ItemType Directory 'installed-app-fixtures').FullName
+          $profile = Join-Path $fixture 'Fixture User'
+          $programs = Join-Path $fixture 'Fixture Programs'
+          $first = Join-Path $profile 'Downloads\TGGBuild\TGG_Local_AI_EXE_Kit\dist\TGGLocalAI'
+          $second = Join-Path $programs 'TGG AI Ultra'
+          New-Item -ItemType Directory -Path $first,$second -Force | Out-Null
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $first 'TGGLocalAI.exe')
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $second 'TGG AI Ultra.exe')
+          $junction = Join-Path $fixture 'Redirected User'
+          New-Item -ItemType Junction -Path $junction -Target $profile | Out-Null
+          $fixtureArguments = @('--self-test-detection', ('"'+$profile+'"'), ('"'+$programs+'"'), ('"'+$junction+'"'))
+          $fixtureProcess = Start-Process -FilePath $exe -ArgumentList $fixtureArguments -PassThru
+          try {
+            if (!$fixtureProcess.WaitForExit(30000)) { $fixtureProcess.Kill(); throw 'Installed-app fixture timed out.' }
+            if ($fixtureProcess.ExitCode -ne 0) { throw "Installed-app fixture failed: $($fixtureProcess.ExitCode)" }
+          } finally { $fixtureProcess.Dispose() }
+          Write-Host 'Distinct installed app slots prefilled; swapped, missing, UNC and reparse fixtures refused. No app was launched.'
           $zip = Join-Path $dest 'TGG-Studio-Connect-Windows.zip'
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
           $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()

@@ -2,7 +2,7 @@
 
 1. If you downloaded a GitHub Actions artifact, extract the outer download, which contains this ZIP and a checksum.
 2. Extract the inner ZIP to a local folder. Double-click **TGG Studio Connect.exe**. No installer, PowerShell entry point, admin access or service setup is needed. This WinForms application uses Windows .NET Framework 4.x.
-3. Pick **TGG AI Studio v1.5**, **TGG AI Ultra**, **TGG AI Workspace**, or **Magic Master Core**, then select an existing EXE you trust or a local project folder. An EXE launch requires confirmation. Folders open in Explorer. Selections are session-only.
+3. Pick **TGG AI Studio v1.5**, **TGG AI Ultra**, **TGG AI Workspace**, or **Magic Master Core**, then open it. Studio Connect prefills AI Studio and AI Ultra only when their distinct standard installers' locations match. If you installed elsewhere, choose a trusted local EXE or project folder manually. The two known EXEs cannot be assigned to the other product. An EXE launch requires confirmation. Folders open in Explorer. Manual selections are session-only. Automatic detection is read-only, checks only two known paths, and never launches either executable.
 4. **List local models** checks only Ollama already running on this computer. Review the JSON preview first; saving is optional and does not upload anything. It includes product selection status, optional numeric versions, model names and official repo names, never filesystem paths, project contents, credentials, prompts or game saves.
 5. TGG OS Home uses the existing browser and registry. Private tools retain their sign-in.
 
