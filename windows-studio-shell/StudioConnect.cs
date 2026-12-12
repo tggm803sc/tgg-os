@@ -5,6 +5,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
+using System.Threading.Tasks;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
@@ -98,6 +100,92 @@ internal static class StudioConnect {
     public sealed class TagResponse { public Tag[] models {get; set;} }
     public sealed class Tag { public string name {get; set;} }
 
+    // Clean-room status reader: archived port/probe contract only. No station file,
+    // authentication, WebSocket session, startup command, event stream or private payload.
+    static bool DashboardHealth(int port) {
+        try {
+            var req=(HttpWebRequest)WebRequest.Create("http://127.0.0.1:"+port+"/healthz");
+            req.Proxy=null;
+            req.UseDefaultCredentials=false;
+            req.AllowAutoRedirect=false;
+            req.KeepAlive=false;
+            req.Timeout=1100;
+            req.ReadWriteTimeout=850;
+            using (var res=(HttpWebResponse)req.GetResponse()) {
+                if (res.StatusCode!=HttpStatusCode.OK) return false;
+                using (var stream=res.GetResponseStream())
+                    return stream.ReadByte()==(byte)'o' && stream.ReadByte()==(byte)'k' && stream.ReadByte()==-1;
+            }
+        } catch (IOException) { return false; }
+          catch (WebException) { return false; }
+    }
+
+    static bool ListenerPresent(int port) {
+        using (var client=new TcpClient(AddressFamily.InterNetwork)) {
+            try {
+                var pending=client.BeginConnect(IPAddress.Loopback,port,null,null);
+                using (var wait=pending.AsyncWaitHandle) {
+                    if (!wait.WaitOne(850)) return false;
+                    client.EndConnect(pending);
+                    return client.Connected;
+                }
+            } catch (SocketException) { return false; }
+        }
+    }
+
+    static string BridgeStatus(bool dashboard,bool editor,bool signalling) {
+        return "Dashboard: " + (dashboard ? "Health response received; service identity not verified." : "Expected health response not received.") +
+            "\r\n\r\nUnreal editor bridge: " + (editor ? "Local port reachable; editor session not verified." : "Local listener not reached.") +
+            "\r\n\r\nPixel Streaming signalling: " + (signalling ? "Local port reachable; signalling not verified." : "Local listener not reached.") +
+            "\r\n\r\nPackaged Unreal client: Not verified. Open the existing player separately to confirm moving video." +
+            "\r\n\r\nOnly this PC's default loopback endpoints were checked. Nothing was started or joined.";
+    }
+
+    // Called by CI self-test only; the normal app never starts a listener.
+    static bool FixtureHealth(string body,bool accepted) {
+        var fixture=new TcpListener(IPAddress.Loopback,0);
+        fixture.Start();
+        try {
+            int port=((IPEndPoint)fixture.LocalEndpoint).Port;
+            var reply=Task.Run(delegate {
+                using (var client=fixture.AcceptTcpClient())
+                using (var stream=client.GetStream()) {
+                    stream.ReadTimeout=1800;
+                    stream.WriteTimeout=1800;
+                    var request=new List<byte>();
+                    while (request.Count<4096) {
+                        int c=stream.ReadByte();
+                        if (c<0) return false;
+                        request.Add((byte)c);
+                        int n=request.Count;
+                        if (n>=4 && request[n-4]==13 && request[n-3]==10 && request[n-2]==13 && request[n-1]==10) break;
+                    }
+                    string header=Encoding.ASCII.GetString(request.ToArray());
+                    if (!header.StartsWith("GET /healthz HTTP/") || header.IndexOf("\r\nAuthorization:",StringComparison.OrdinalIgnoreCase)>=0) return false;
+                    var response=Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: "+body.Length+"\r\n\r\n"+body);
+                    stream.Write(response,0,response.Length);
+                    return true;
+                }
+            });
+            return DashboardHealth(port)==accepted && reply.Wait(2200) && reply.Result;
+        } finally { fixture.Stop(); }
+    }
+
+    static bool BridgeSelfTest() {
+        if (!FixtureHealth("ok",true) || !FixtureHealth("other service",false) || !FixtureHealth("ok-secret-fixture",false)) return false;
+        var listener=new TcpListener(IPAddress.Loopback,0);
+        listener.Start();
+        int port=((IPEndPoint)listener.LocalEndpoint).Port;
+        bool reached;
+        try { reached=ListenerPresent(port); } finally { listener.Stop(); }
+        if (!reached || ListenerPresent(port) || DashboardHealth(port)) return false;
+        string all=BridgeStatus(true,true,true);
+        string none=BridgeStatus(false,false,false);
+        return all.Contains("editor session not verified") && all.Contains("signalling not verified") &&
+            all.Contains("Packaged Unreal client: Not verified") && none.Contains("response not received") &&
+            !all.Contains("fixture") && !none.Contains("fixture");
+    }
+
     static void ActionButton(FlowLayoutPanel panel, string title, Action action) {
         var button = new Button { Text=title, Width=155, Height=34 };
         button.Click += delegate {
@@ -166,6 +254,10 @@ internal static class StudioConnect {
         line("Review before saving: no paths, passwords, prompts, source or game saves.");
         body.Controls.Add(summary);
         var actions=row();
+        ActionButton(actions,"Check local Unreal",delegate {
+            bool dashboard=DashboardHealth(8888), editor=ListenerPresent(8890), signalling=ListenerPresent(80);
+            MessageBox.Show(form,BridgeStatus(dashboard,editor,signalling),"Local Unreal readiness",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        });
         ActionButton(actions,"List local models",()=>{models=ReadModels();refresh();});
         ActionButton(actions,"Save preview as JSON",delegate {
             using (var dialog=new SaveFileDialog {Filter="JSON (*.json)|*.json", FileName="TGG-Studio-Inventory.json",
@@ -185,6 +277,9 @@ internal static class StudioConnect {
     public static int Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if (args.Length==1 && args[0]=="--self-test-bridge") {
+            try { return BridgeSelfTest() ? 0 : 6; } catch (Exception) { return 6; }
+        }
         if (args.Length==1 && args[0]=="--self-test") {
             try {
                 if (!Rejected(@"\\example.invalid\share\tool.exe",false) ||

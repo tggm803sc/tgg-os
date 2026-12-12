@@ -29,21 +29,24 @@ jobs:
           $exe = Join-Path $stage 'TGG Studio Connect.exe'
           & $compiler /nologo /target:winexe /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/out:$exe" (Join-Path $src 'StudioConnect.cs')
           if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe)) { throw 'Windows launcher compilation failed.' }
-          function Test-Launcher([string]$Path) {
-            $process = Start-Process -FilePath $Path -ArgumentList '--self-test' -PassThru
+          function Test-Launcher([string]$Path, [string]$Mode) {
+            $process = Start-Process -FilePath $Path -ArgumentList $Mode -PassThru
             try {
               if (!$process.WaitForExit(30000)) { $process.Kill(); throw 'Native launcher smoke timed out.' }
               if ($process.ExitCode -ne 0) { throw "Native launcher smoke failed: $($process.ExitCode)" }
             } finally { $process.Dispose() }
           }
-          Test-Launcher $exe
+          Test-Launcher $exe '--self-test'
+          Test-Launcher $exe '--self-test-bridge'
           $zip = Join-Path $dest 'TGG-Studio-Connect-Windows.zip'
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
           $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
           ($sha + '  TGG-Studio-Connect-Windows.zip') | Set-Content -Encoding Ascii (Join-Path $dest 'SHA256SUMS.txt')
           $extract = Join-Path $PWD 'windows-package-test'
           Expand-Archive -LiteralPath $zip -DestinationPath $extract
-          Test-Launcher (Join-Path $extract 'TGG Studio Connect.exe')
+          Test-Launcher (Join-Path $extract 'TGG Studio Connect.exe') '--self-test'
+          Test-Launcher (Join-Path $extract 'TGG Studio Connect.exe') '--self-test-bridge'
+          Write-Host 'Loopback fixture: exact dashboard response, wrong/long response and closed service; reachable ports never claim Unreal or video.'
           if ((Get-ChildItem -LiteralPath $extract -File).Extension -match '^\.(ps1|cmd|bat)$') { throw 'Legacy script entered native ZIP.' }
           Write-Host 'Native Windows launch and extracted-package self-test passed; no external app launched.'
           Write-Host "Studio Connect ZIP SHA256: $sha"
