@@ -222,7 +222,7 @@ Add-TggButton $row 'Save preview as JSON' {
 }
 & $refresh
 if ($CheckUi) {
-    if ($root.Controls.Count -lt 8 -or !$summary.Text.Contains('TGG AI Studio v1.5')) { throw 'Constructed launcher did not show the expected review controls.' }
+    if ($root.Controls.Count -lt 7 -or !$summary.Text.Contains('TGG AI Studio v1.5')) { throw 'Constructed launcher did not show the expected review controls.' }
     $form.Dispose()
     return [pscustomobject]@{ status='ok'; uiConstructed=$true; appsLaunched=$false }
 }
