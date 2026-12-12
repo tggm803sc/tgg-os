@@ -17,3 +17,6 @@
 .hq .hq-studio-kind { color: #bcd4f2; font-size: .875rem; }
 .hq .hq-studio-steps { border-inline-start: 2px solid #657896; padding-inline-start: .75rem; }
 .hq .hq-studio-open { min-height: 44px; display: inline-flex; align-items: center; }
+
+.hq .hq-handoff { display: grid; gap: .5rem; padding-inline-start: 1.5rem; }
+.hq .hq-handoff a { padding-block: .35rem; line-height: 1.9; text-underline-offset: .16em; }
