@@ -76,7 +76,7 @@ function Get-TggModelNames {
     } finally { $response.Dispose() }
 }
 
-$slots = @('TGG AI Studio v1.5','TGG AI Workspace','Magic Master Core')
+$slots = @('TGG AI Studio v1.5','TGG AI Ultra','TGG AI Workspace','Magic Master Core')
 $urls = [ordered]@{
     'TGG OS Home' = 'https://tggm803sc.github.io/tgg-os/'
     'Gaming Studio Builder' = 'https://tggm803sc.github.io/tggm/world/game-studio/index.html'
@@ -92,11 +92,11 @@ if ($CheckPackage) {
     try { $null = Get-TggLocalItem (Join-Path $PSScriptRoot 'StudioConnect.ps1') $false } catch { $rejected = $true }
     if (!$rejected) { throw 'Unexpected script acceptance.' }
     $s = Get-TggSummary $slots @{} @()
-    if ($s.products.Count -ne 3 -or $s.localOllamaModels.Count -ne 0) { throw 'Unexpected empty inventory.' }
+    if ($s.products.Count -ne 4 -or $s.localOllamaModels.Count -ne 0) { throw 'Unexpected empty inventory.' }
     foreach ($shortcut in @('TGG OS Home.url','Gaming Studio Builder Preview.url')) {
         if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $shortcut))) { throw 'Missing browser fallback.' }
     }
-    [pscustomobject]@{ status='ok'; productSlots=3; headless=$true; modelsQueried=$false }
+    [pscustomobject]@{ status='ok'; productSlots=4; headless=$true; modelsQueried=$false }
     return
 }
 

@@ -2,7 +2,7 @@
 
 1. Extract the complete ZIP to a normal local folder on a fixed drive.
 2. Double-click **TGG Studio Connect.cmd**. No install or admin access is needed.
-3. Pick **TGG AI Studio v1.5**, **TGG AI Workspace**, or **Magic Master Core**, then select an EXE you already trust or a local project folder. Each EXE launch requires explicit confirmation. Folders open in Explorer, and choices are session-only.
+3. Pick **TGG AI Studio v1.5**, **TGG AI Ultra**, **TGG AI Workspace**, or **Magic Master Core**, then select an EXE you already trust or a local project folder. Each EXE launch requires explicit confirmation. Folders open in Explorer, and choices are session-only.
 4. **List local models** reads names from Ollama on this computer only if you click it. Review the JSON preview before saving a copy. Saving is optional and never uploads anything. The preview shows product status, available numeric file versions, model names and official repo names, not filesystem paths or project contents.
 5. Launch official browser products via TGG OS Home, whose existing product registry remains the main launch directory. Private destinations keep their own sign-in.
 
