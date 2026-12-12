@@ -94,7 +94,7 @@ export default function PreviewBrowser(){
             steps.filter(s=>s.status==='completed').sort((a,b)=>b.number-a.number)[0];
           terminal=run.status==='completed';
           data={...signal(run,latest,Date.now()),latest,status:run.status,
-            step:step?(Object.hasOwn(STEP_LABELS,String(step.name))?STEP_LABELS[step.name]:'Reported step '+step.number):job?'No step reported yet':'Public job details unavailable',
+            step:step?(Object.prototype.hasOwnProperty.call(STEP_LABELS,String(step.name))?STEP_LABELS[step.name]:'Reported step '+step.number):job?'No step reported yet':'Public job details unavailable',
             event:['pull_request','push','workflow_dispatch'].includes(run.event)?run.event:'Not reported'};
         }
       }
