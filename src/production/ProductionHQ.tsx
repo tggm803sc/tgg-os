@@ -4,6 +4,7 @@ import studios from './studioDestinations.json';
 import baseline from '../../public/production-evidence.json';
 import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
+import PreviewBrowser from './PreviewBrowser';
 import PhoneSceneCheck from './PhoneSceneCheck';
 
 const root = 'https://github.com/tggm803sc/';
@@ -154,6 +155,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     {notice && <p role="status">{notice}</p>}
     {evidence.errors.length > 0 && <details><summary>Evidence collection gaps ({evidence.errors.length})</summary><ul>{evidence.errors.map((error) => <li key={error}>{error}</li>)}</ul></details>}
     {view === 'Executive' && <>
+      <PreviewBrowser />
       <PhoneSceneCheck />
       <section className="hub-panel" aria-labelledby="hq-scene-handoff">
         <h2 id="hq-scene-handoff">Scene brief to playtest</h2>
