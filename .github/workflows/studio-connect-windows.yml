@@ -1,0 +1,74 @@
+name: TGG Studio Connect Windows
+on:
+  pull_request:
+    paths:
+      - 'windows-studio-shell/**'
+      - '.github/workflows/studio-connect-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    name: Validate and package Windows Studio Connect
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile native Windows UI and verify extracted package
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = Join-Path $PWD 'windows-studio-shell'
+          $stage = (New-Item -ItemType Directory 'native-studio-connect').FullName
+          $dest = (New-Item -ItemType Directory 'windows-package').FullName
+          foreach ($name in @('README.md','TGG OS Home.url','Gaming Studio Builder Preview.url')) {
+            Copy-Item -LiteralPath (Join-Path $src $name) -Destination $stage
+          }
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (!(Test-Path -LiteralPath $compiler)) { throw 'Windows Framework compiler unavailable.' }
+          $exe = Join-Path $stage 'TGG Studio Connect.exe'
+          & $compiler /nologo /target:winexe /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/out:$exe" (Join-Path $src 'StudioConnect.cs')
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe)) { throw 'Windows launcher compilation failed.' }
+          function Test-Launcher([string]$Path, [string]$Mode) {
+            $process = Start-Process -FilePath $Path -ArgumentList $Mode -PassThru
+            try {
+              if (!$process.WaitForExit(30000)) { $process.Kill(); throw 'Native launcher smoke timed out.' }
+              if ($process.ExitCode -ne 0) { throw "Native launcher smoke failed: $($process.ExitCode)" }
+            } finally { $process.Dispose() }
+          }
+          Test-Launcher $exe '--self-test'
+          Test-Launcher $exe '--self-test-bridge'
+          $fixture = (New-Item -ItemType Directory 'installed-app-fixtures').FullName
+          $profile = Join-Path $fixture 'Fixture User'
+          $programs = Join-Path $fixture 'Fixture Programs'
+          $first = Join-Path $profile 'Downloads\TGGBuild\TGG_Local_AI_EXE_Kit\dist\TGGLocalAI'
+          $second = Join-Path $programs 'TGG AI Ultra'
+          New-Item -ItemType Directory -Path $first,$second -Force | Out-Null
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $first 'TGGLocalAI.exe')
+          Copy-Item -LiteralPath $exe -Destination (Join-Path $second 'TGG AI Ultra.exe')
+          $junction = Join-Path $fixture 'Redirected User'
+          New-Item -ItemType Junction -Path $junction -Target $profile | Out-Null
+          $fixtureArguments = @('--self-test-detection', ('"'+$profile+'"'), ('"'+$programs+'"'), ('"'+$junction+'"'))
+          $fixtureProcess = Start-Process -FilePath $exe -ArgumentList $fixtureArguments -PassThru
+          try {
+            if (!$fixtureProcess.WaitForExit(30000)) { $fixtureProcess.Kill(); throw 'Installed-app fixture timed out.' }
+            if ($fixtureProcess.ExitCode -ne 0) { throw "Installed-app fixture failed: $($fixtureProcess.ExitCode)" }
+          } finally { $fixtureProcess.Dispose() }
+          Write-Host 'Distinct installed app slots prefilled; swapped, missing, UNC and reparse fixtures refused. No app was launched.'
+          $zip = Join-Path $dest 'TGG-Studio-Connect-Windows.zip'
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          ($sha + '  TGG-Studio-Connect-Windows.zip') | Set-Content -Encoding Ascii (Join-Path $dest 'SHA256SUMS.txt')
+          $extract = Join-Path $PWD 'windows-package-test'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          Test-Launcher (Join-Path $extract 'TGG Studio Connect.exe') '--self-test'
+          Test-Launcher (Join-Path $extract 'TGG Studio Connect.exe') '--self-test-bridge'
+          Write-Host 'Loopback fixture: exact dashboard response, wrong/long response and closed service; reachable ports never claim Unreal or video.'
+          if ((Get-ChildItem -LiteralPath $extract -File).Extension -match '^\.(ps1|cmd|bat)$') { throw 'Legacy script entered native ZIP.' }
+          Write-Host 'Native Windows launch and extracted-package self-test passed; no external app launched.'
+          Write-Host "Studio Connect ZIP SHA256: $sha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TGG-Studio-Connect-Windows
+          path: windows-package/
+          if-no-files-found: error

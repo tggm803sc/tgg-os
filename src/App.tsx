@@ -38,11 +38,15 @@ const TEXT_REPLIES: Record<string, string[]> = {
 
 const CREW_SNAPS = ['BOOTH 3', 'TAKE 47', 'SOUNDCHECK', 'THE BUS', 'ON STAGE', 'MIXDOWN'];
 
+function linkedScreen(): ShellScreen | null {
+  if (window.location.hash === '#hub') return 'hub';
+  if (window.location.hash === '#production') return 'production';
+  return null;
+}
+
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState() ?? seedState());
-  const [screen, setScreen] = useState<ShellScreen>(() =>
-    window.location.hash === '#production' ? 'production' : loadShell().screen,
-  );
+  const [screen, setScreen] = useState<ShellScreen>(() => linkedScreen() ?? loadShell().screen);
   const [tab, setTab] = useState<SnapTab>(() => loadShell().tab);
   const [draft, setDraft] = useState<string | null>(null);
   const [viewerSnapId, setViewerSnapId] = useState<string | null>(null);
@@ -57,9 +61,19 @@ export default function App() {
   openThreadRef.current = threadId;
 
   useEffect(() => {
+    const followLink = () => {
+      const next = linkedScreen();
+      if (next) setScreen(next);
+    };
+    window.addEventListener('hashchange', followLink);
+    return () => window.removeEventListener('hashchange', followLink);
+  }, []);
+
+  useEffect(() => {
     saveShell({ screen, tab });
-    if (screen !== "production" && window.location.hash === "#production") {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    const route = window.location.hash;
+    if ((route === '#hub' && screen !== 'hub') || (route === '#production' && screen !== 'production')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }, [screen, tab]);
 
