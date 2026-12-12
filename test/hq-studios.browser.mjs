@@ -39,6 +39,25 @@ try {
       assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
       if (steps) assert.equal(await launch.getByText(steps, { exact: true }).count(), 1);
     }
+    const handoff = page.getByRole('region',{name:'Scene brief to playtest'});
+    assert.equal(await handoff.getByRole('listitem').count(),4);
+    assert.ok(await handoff.getByText(/browser emulation, not a physical Android phone/).isVisible());
+    assert.ok(await handoff.getByText(/Production worker activation and merges are separate/).isVisible());
+    const expectedHandoff = {
+      'Vault Producer scene brief PR':'https://github.com/tggm803sc/tggm/pull/459',
+      'Play TGG World':studios.find(s=>s.id==='director').href,
+      'Opening Chapter QA guide':'https://github.com/tggm803sc/tggm/blob/main/world/docs/TGG-OPENING-CHAPTER-QA.md',
+      'recorded opening touch run':'https://github.com/tggm803sc/tggm/actions/runs/48945485901',
+      'Physical Android capture guide PR':'https://github.com/tggm803sc/tggm/pull/458',
+      'Scoped Builder pilot PR':'https://github.com/tggm803sc/tgg-os/pull/38',
+      'first docs-only draft example':'https://github.com/tggm803sc/tggm/pull/456',
+    };
+    assert.equal(await handoff.getByRole('link').count(),Object.keys(expectedHandoff).length);
+    for(const [name,href] of Object.entries(expectedHandoff)){
+      const link=handoff.getByRole('link',{name,exact:true});
+      assert.equal(await link.getAttribute('href'),href);
+      assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.getByRole('button', { name: 'Task queue', exact: true }).click();
     await page.getByRole('heading', { name: 'Task queue', exact: true }).waitFor();
@@ -57,6 +76,8 @@ try {
     await last.scrollIntoViewIfNeeded();
     assert.ok(await onScreen(last), 'Last studio card did not scroll into the viewport');
     if (width === 390) await page.screenshot({ path: 'hq-studios-390-end.png' });
+    await handoff.getByRole('heading').scrollIntoViewIfNeeded();
+    if (width === 390) await page.screenshot({ path: 'hq-studios-390-scene-handoff.png' });
     await page.close();
   }
   console.log('HQ studio links, task navigation and no horizontal overflow passed at 320, 390, 1280 px.');
