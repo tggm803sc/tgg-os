@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const root=process.argv[2], repo='tggm803sc/tggm';
+const head='e79116a1993a6260f3af83743243cba2d11c4d1e';
+const main='258ecd0969771328d6bc8e83b48c6a92e5c34f8c';
+const world='https://tggm803sc.github.io/tggm/world';
+const gh='https://github.com/'+repo, api='https://api.github.com/repos/'+repo;
+const runId=48974856374;
+const browser=await chromium.launch();
+try {
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  let runStatus='queued', conclusion=null, completed=false, visibleTime=new Date().toISOString(), runHead=head;
+  const errors=[], badRequests=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if((r.url().startsWith(api)||r.url().startsWith(world))&&r.method()!=='GET')badRequests.push(r.url());});
+  const pack=(r,json)=>r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json});
+  await page.route(world+'/tgg-preview-build.json',r=>pack(r,{commit:main,run:'48974949123'}));
+  await page.route(api+'/pulls/463',r=>pack(r,{number:463,state:'closed',merged:true,draft:false,html_url:gh+'/pull/463',head:{sha:head,repo:{full_name:repo}}}));
+  await page.route(api+'/actions/runs/'+runId,r=>pack(r,{id:runId,head_sha:runHead,event:'pull_request',head_repository:{full_name:repo},
+    html_url:gh+'/actions/runs/'+runId,status:runStatus,conclusion,updated_at:visibleTime}));
+  await page.route(api+'/actions/runs/'+runId+'/jobs?per_page=30',r=>pack(r,{jobs:[{run_id:runId,head_sha:head,name:'opening-touch',
+    started_at:visibleTime,completed_at:completed?visibleTime:null,steps:[{number:7,name:'UNTRUSTED_STEP_TITLE_SHOULD_NOT_ESCAPE',
+      status:completed?'completed':runStatus,conclusion,started_at:visibleTime,completed_at:completed?visibleTime:null}]}]}));
+  await page.clock.install();
+  await page.goto(root+'#production');
+  const box=page.getByRole('region',{name:'TGG Preview Browser'});
+  await box.getByRole('button',{name:'Refresh public status'}).tap();
+  await box.getByText(main.slice(0,7),{exact:true}).waitFor();
+  assert.equal(await box.getByRole('link',{name:/Open live/}).getAttribute('href'),world+'/world.html');
+  await box.getByRole('button',{name:'Candidate',exact:true}).tap();
+  await box.getByText('Merged',{exact:true}).waitFor();
+  await box.getByText(/not a link to play this commit/).waitFor();
+  assert.equal(await box.getByRole('link',{name:/Open preview workflow evidence/}).getAttribute('href'),gh+'/actions/runs/48974856304');
+  await box.getByRole('button',{name:'Test Monitor',exact:true}).tap();
+  const refresh=()=>box.getByRole('button',{name:'Refresh public status'}).tap();
+  await box.getByText('Queued',{exact:true}).waitFor();
+  runStatus='in_progress';
+  await page.clock.fastForward(35100);
+  await box.getByText('Running',{exact:true}).waitFor();
+  assert.ok(await box.getByText('Reported step 7',{exact:true}).isVisible());
+  visibleTime=new Date(Date.now()-20*60*1000).toISOString();
+  await refresh();await box.getByText('No recent report',{exact:true}).waitFor();
+  assert.ok(await box.getByText(/This is not a failure or a host health check/).isVisible());
+  completed=true;runStatus='completed';conclusion='failure';
+  await refresh();await box.getByText('Failed',{exact:true}).waitFor();
+  assert.ok(await box.getByText(/No cause is inferred/).isVisible());
+  conclusion='timed_out';
+  await refresh();await box.getByText('Stopped: timed out',{exact:true}).waitFor();
+  conclusion='success';
+  await refresh();await box.getByText('Passed',{exact:true}).waitFor();
+  assert.ok(await box.getByText(/physical Android timing/).isVisible());
+  assert.equal(await box.getByText(/UNTRUSTED_STEP_TITLE/).count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await box.getByRole('heading',{name:'TGG Preview Browser'}).evaluate(el=>el.scrollIntoView({block:'start'}));
+  await page.screenshot({path:'hq-studios-390-preview-browser.png'});
+  runHead='1'.repeat(40);
+  await refresh();await box.getByText(/No public reading available/).waitFor();
+  assert.equal(await box.getByText('Passed',{exact:true}).count(),0);
+  assert.deepEqual(badRequests,[]);assert.deepEqual(errors,[]);
+  console.log('390px Preview Browser: live stamp, exact public candidate and job, queued/running/stale/failed/timeout/passed/wrong-SHA, safe step labels, GET only.');
+}finally{await browser.close();}

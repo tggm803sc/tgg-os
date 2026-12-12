@@ -5,6 +5,7 @@ on:
       - 'src/production/**'
       - 'test/hq-studios.browser.mjs'
       - 'test/hq-phone-roundtrip.browser.mjs'
+      - 'test/hq-preview-browser.browser.mjs'
       - '.github/workflows/hq-studio-acceptance.yml'
 permissions:
   contents: read
@@ -28,6 +29,7 @@ jobs:
           curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ >/dev/null
           node test/hq-studios.browser.mjs http://127.0.0.1:4173/
           node test/hq-phone-roundtrip.browser.mjs http://127.0.0.1:4173/
+          node test/hq-preview-browser.browser.mjs http://127.0.0.1:4173/
       - uses: actions/upload-artifact@v4
         with:
           name: hq-studios-mobile
