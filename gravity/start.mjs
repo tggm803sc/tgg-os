@@ -1,3 +1,6 @@
+import {assignmentRunner} from './hq-assignment.mjs';
+import {privateAssignmentStore,watchApprovedAssignments} from './hq-assignment-store.mjs';
+import {createHqGithub} from './hq-github.mjs';
 import {makeServer,fileStore} from './server.mjs';
 import {proposalRunner} from './runner.mjs';
 import {planJob} from './planner.mjs';
@@ -18,5 +21,13 @@ if(process.env.TGG_GRAVITY_MODEL){
  const runner=proposalRunner(store,j=>planJob(j,{model:process.env.TGG_GRAVITY_MODEL}),{claims,workerId});
  runner.recover();
  setInterval(()=>runner.tick().catch(()=>console.error('Queue tick failed')),2000);
+}
+if(process.env.TGG_HQ_APPROVAL_STORE){
+  const path=process.env.TGG_HQ_APPROVAL_STORE;
+  // Explicit local opt-in; no new remote approval or merge endpoint.
+  const host=createHqGithub({token:process.env.TGG_HQ_GITHUB_TOKEN});
+  const scopedBuilder=assignmentRunner({withStore:privateAssignmentStore(path),host});
+  const stop=watchApprovedAssignments(path,scopedBuilder);
+  server.once('close',stop);
 }
 server.listen(Number(process.env.PORT??8787),'127.0.0.1',()=>console.log('Gravity queue listening on loopback; HTTPS proxy required. AI execution disabled.'));
