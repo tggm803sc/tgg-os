@@ -56,7 +56,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build -- --base=./
       - run: test -s dist/index.html && test -s dist/production-evidence.json
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
