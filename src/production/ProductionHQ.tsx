@@ -4,6 +4,7 @@ import studios from './studioDestinations.json';
 import baseline from '../../public/production-evidence.json';
 import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
+import PhoneSceneCheck from './PhoneSceneCheck';
 
 const root = 'https://github.com/tggm803sc/';
 const storageKey = 'tgg.hq.operator-registry.v1';
@@ -153,6 +154,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     {notice && <p role="status">{notice}</p>}
     {evidence.errors.length > 0 && <details><summary>Evidence collection gaps ({evidence.errors.length})</summary><ul>{evidence.errors.map((error) => <li key={error}>{error}</li>)}</ul></details>}
     {view === 'Executive' && <>
+      <PhoneSceneCheck />
       <section className="hub-panel" aria-labelledby="hq-scene-handoff">
         <h2 id="hq-scene-handoff">Scene brief to playtest</h2>
         <p>Open the brief, compare it with the playable build, then use the correct release check. These links do not import a project, approve a job or start a worker.</p>
