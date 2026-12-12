@@ -14,31 +14,38 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Windows PowerShell 5.1 parser, headless check and portable ZIP
+      - name: Compile native Windows UI and verify extracted package
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $dir = Join-Path $PWD 'windows-studio-shell'
-          foreach ($script in Get-ChildItem -LiteralPath $dir -Filter '*.ps1') {
-            $tokens = $null
-            $errors = $null
-            $null = [Management.Automation.Language.Parser]::ParseFile($script.FullName,[ref]$tokens,[ref]$errors)
-            if ($errors) { $errors | Out-String | Write-Error }
+          $src = Join-Path $PWD 'windows-studio-shell'
+          $stage = (New-Item -ItemType Directory 'native-studio-connect').FullName
+          $dest = (New-Item -ItemType Directory 'windows-package').FullName
+          foreach ($name in @('README.md','TGG OS Home.url','Gaming Studio Builder Preview.url')) {
+            Copy-Item -LiteralPath (Join-Path $src $name) -Destination $stage
           }
-          $result = & (Join-Path $dir 'StudioConnect.ps1') -CheckPackage
-          if ($result.status -ne 'ok' -or !$result.headless) { throw 'Package smoke did not pass.' }
-          $result | ConvertTo-Json -Compress
-          $ui = & (Join-Path $dir 'StudioConnect.ps1') -CheckUi
-          if ($ui.status -ne 'ok' -or !$ui.uiConstructed) { throw 'WinForms construction failed.' }
-          $ui | ConvertTo-Json -Compress
-          New-Item -ItemType Directory 'windows-package' | Out-Null
-          $zip = Join-Path $PWD 'windows-package/TGG-Studio-Connect-Windows.zip'
-          Compress-Archive -Path (Join-Path $dir '*') -DestinationPath $zip
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (!(Test-Path -LiteralPath $compiler)) { throw 'Windows Framework compiler unavailable.' }
+          $exe = Join-Path $stage 'TGG Studio Connect.exe'
+          & $compiler /nologo /target:winexe /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll "/out:$exe" (Join-Path $src 'StudioConnect.cs')
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $exe)) { throw 'Windows launcher compilation failed.' }
+          function Test-Launcher([string]$Path) {
+            $process = Start-Process -FilePath $Path -ArgumentList '--self-test' -PassThru
+            try {
+              if (!$process.WaitForExit(30000)) { $process.Kill(); throw 'Native launcher smoke timed out.' }
+              if ($process.ExitCode -ne 0) { throw "Native launcher smoke failed: $($process.ExitCode)" }
+            } finally { $process.Dispose() }
+          }
+          Test-Launcher $exe
+          $zip = Join-Path $dest 'TGG-Studio-Connect-Windows.zip'
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
           $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
-          ($sha + '  TGG-Studio-Connect-Windows.zip') | Set-Content -Encoding Ascii 'windows-package/SHA256SUMS.txt'
-          Expand-Archive -LiteralPath $zip -DestinationPath 'windows-package-test'
-          $check = & '.\windows-package-test\StudioConnect.ps1' -CheckPackage
-          if ($check.status -ne 'ok') { throw 'Extracted package check failed.' }
+          ($sha + '  TGG-Studio-Connect-Windows.zip') | Set-Content -Encoding Ascii (Join-Path $dest 'SHA256SUMS.txt')
+          $extract = Join-Path $PWD 'windows-package-test'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract
+          Test-Launcher (Join-Path $extract 'TGG Studio Connect.exe')
+          if ((Get-ChildItem -LiteralPath $extract -File).Extension -match '^\.(ps1|cmd|bat)$') { throw 'Legacy script entered native ZIP.' }
+          Write-Host 'Native Windows launch and extracted-package self-test passed; no external app launched.'
           Write-Host "Studio Connect ZIP SHA256: $sha"
       - uses: actions/upload-artifact@v4
         with:
