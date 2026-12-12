@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import studios from '../src/production/studioDestinations.json' with { type: 'json' };
+
+assert.equal(new Set(studios.map(({ id }) => id)).size, studios.length);
+for (const { href, steps, kind } of studios) {
+  const url = new URL(href);
+  assert.equal(url.origin, 'https://tggm803sc.github.io');
+  assert.equal(url.username + url.password + url.search + url.hash, '');
+  assert.ok(url.pathname.startsWith('/tggm/world/'));
+  if (kind === 'Inside TGG World') assert.ok(steps?.length && url.pathname.endsWith('/world.html'));
+}
+
+const urls = new Set(studios.map(({ href }) => href));
+const expected = ['TGG World', 'TGG Game Production & Concept Design', 'TGG Digital Production Supervisor',
+  'TGG | Creative Universe', 'TGG Auto Builder', 'TGG Graphics Studio', 'TGG Animators Supervisor',
+  'TGG Concept Designer Supervisor', 'TGG Studios Asset Review'];
+await Promise.all([...urls].map(async (url, index) => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  assert.ok(response.ok, url + ': HTTP ' + response.status);
+  assert.equal(response.url, url);
+  const title = /<title>([^<]+)<\/title>/i.exec(await response.text())?.[1];
+  assert.ok(title?.includes(expected[index]), url + ': unexpected title ' + title);
+}));
+
+const browser = await chromium.launch();
+try {
+  for (const width of [320, 390, 1280]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(process.argv[2] + '#production');
+    await page.getByRole('heading', { name: 'Production Headquarters' }).waitFor();
+    const launch = page.getByRole('region', { name: 'Open the TGG studios' });
+    assert.equal(await launch.getByRole('link').count(), studios.length);
+    for (const { name, href, steps } of studios) {
+      const link = launch.getByRole('link', { name: 'Open ' + name + ' in a new tab' });
+      assert.equal(await link.getAttribute('href'), href);
+      assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+      if (steps) assert.equal(await launch.getByText(steps, { exact: true }).count(), 1);
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.getByRole('button', { name: 'Task queue', exact: true }).click();
+    await page.getByRole('heading', { name: 'Task queue', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Executive', exact: true }).click();
+    await launch.waitFor();
+    assert.deepEqual(errors, []);
+    if (width === 390) await launch.screenshot({ path: 'hq-studios-390.png' });
+    await page.close();
+  }
+  console.log('HQ studio links, task navigation and no horizontal overflow passed at 320, 390, 1280 px.');
+} finally { await browser.close(); }

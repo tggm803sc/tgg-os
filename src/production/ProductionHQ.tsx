@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import registry from './registry.json';
+import studios from './studioDestinations.json';
 import baseline from '../../public/production-evidence.json';
 import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
@@ -152,6 +153,18 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     {notice && <p role="status">{notice}</p>}
     {evidence.errors.length > 0 && <details><summary>Evidence collection gaps ({evidence.errors.length})</summary><ul>{evidence.errors.map((error) => <li key={error}>{error}</li>)}</ul></details>}
     {view === 'Executive' && <>
+      <section className="hub-panel" aria-labelledby="hq-studios"><h2 id="hq-studios">Open the TGG studios</h2>
+        <p>Launch the production tools that already ship with TGG World. Each workspace keeps its own projects. Opening a studio does not start an AI worker.</p>
+        <div className="hq-grid">{studios.map((studio) =>
+          <article key={studio.id}>
+            <span className="hq-studio-kind">{studio.kind}</span>
+            <h3>{studio.name}</h3>
+            <p>{studio.summary}</p>
+            {studio.steps && <p className="hq-studio-steps">{studio.steps}</p>}
+            <a className="hq-studio-open" href={studio.href} target="_blank" rel="noopener noreferrer"
+              aria-label={'Open ' + studio.name + ' in a new tab'}>{studio.kind === 'Inside TGG World' ? 'Open TGG World' : 'Open workspace'} ↗</a>
+          </article>)}</div>
+      </section>
       <section className="hub-panel"><h2>Release readiness</h2><p>Five gates at 20 points each. Unscored products lack verified gate evidence. Each link identifies evidence for the audited scope.</p>
         <div className="hq-grid">{registry.products.map((product) => {
           const gates = roster?.privateReadiness.find(({ title }) => title === product.title)?.gates ?? product.gates;
