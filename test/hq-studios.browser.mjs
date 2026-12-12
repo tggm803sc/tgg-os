@@ -45,7 +45,18 @@ try {
     await page.getByRole('button', { name: 'Executive', exact: true }).click();
     await launch.waitFor();
     assert.deepEqual(errors, []);
-    if (width === 390) await launch.screenshot({ path: 'hq-studios-390.png' });
+    const first = launch.getByRole('link', { name: 'Open TGG AI Director in a new tab' });
+    const last = launch.getByRole('link', { name: 'Open TGG Studios Asset Review in a new tab' });
+    const onScreen = async (link) => link.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth;
+    });
+    await first.scrollIntoViewIfNeeded();
+    assert.ok(await onScreen(first), 'Director card did not scroll into the viewport');
+    if (width === 390) await page.screenshot({ path: 'hq-studios-390-top.png' });
+    await last.scrollIntoViewIfNeeded();
+    assert.ok(await onScreen(last), 'Last studio card did not scroll into the viewport');
+    if (width === 390) await page.screenshot({ path: 'hq-studios-390-end.png' });
     await page.close();
   }
   console.log('HQ studio links, task navigation and no horizontal overflow passed at 320, 390, 1280 px.');
