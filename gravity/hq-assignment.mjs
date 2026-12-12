@@ -3,6 +3,7 @@ import {applyPatch,createJob} from './builder.mjs';
 import {claimBuilderJob,forgeContentsPort} from './builder-repo.mjs';
 import {createClaims} from './claims.mjs';
 
+import {verifyHandoff} from './hq-verifier.mjs';
 import {observeHandoff} from './hq-handoff.mjs';
 
 const ID=/^[a-z0-9][a-z0-9-]{2,53}$/;
@@ -183,5 +184,14 @@ export function assignmentRunner({withStore,host,now=Date.now,workerId='hq-scope
       return {...handoff,changed:true};
     });
   }
-  return {approve:input=>add(approvedAssignment(input)),tick,status,observe};
+  async function verify(id,policy){
+    const source=status(id);
+    if(!source)throw fail('unknown-approved-job');
+    if(!host?.readEvidence)throw fail('github-host-not-configured');
+    let report;
+    try{report=await observeHandoff(source,host.readEvidence,host.readPublicBuild);}
+    catch{report={status:'github-evidence-unavailable'};}
+    return verifyHandoff(source,report,policy);
+  }
+  return {approve:input=>add(approvedAssignment(input)),tick,status,observe,verify};
 }

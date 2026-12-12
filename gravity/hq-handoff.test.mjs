@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {verifyHandoff} from './hq-verifier.mjs';
 import {observeHandoff} from './hq-handoff.mjs';
 import {createHqGithub} from './hq-github.mjs';
 const repo='tggm803sc/tggm',head='a'.repeat(40),merge='b'.repeat(40),branch='builder/hq-fixture';
@@ -48,4 +49,17 @@ test('separate Pages record from independently matched canonical public build, n
   assert.equal((await observeHandoff(row,client.readEvidence,client.readPublicBuild)).publicBuild.status,'unknown');
   assert.throws(()=>client.readEvidence(repo,'/contents/private'),/evidence-route-not-approved/);
   assert.match(lastUrl,/deployments\/30\/statuses/);
+});
+
+test('verifier renders deployment mismatch and untrusted or ambiguous CI conservatively',()=>{
+  const policy={schema:1,repo,base:'main',physicalAndroidRequired:true,requiredChecks:[{name:'release test',appId:77}]};
+  const c={id:10,appId:77,name:'release test',status:'success'};
+  const report={head,status:'merged-observed',checks:[c],checkCoverage:'observed',
+    deployment:{status:'github-pages-success',commit:merge},publicBuild:{status:'exact-merge-stamp-observed',commit:merge}};
+  assert.equal(verifyHandoff(row,report,policy).deployment.status,'verified');
+  assert.equal(verifyHandoff(row,{...report,publicBuild:{status:'different-build-observed',commit:head}},policy).deployment.status,'blocked');
+  assert.equal(verifyHandoff(row,{...report,publicBuild:null},policy).deployment.status,'unknown');
+  assert.equal(verifyHandoff(row,{...report,checks:[c,{...c,id:11}]},policy).checks.status,'unknown');
+  assert.equal(verifyHandoff(row,{...report,checks:[{...c,appId:78}]},policy).checks.status,'unknown');
+  assert.equal(verifyHandoff(row,{...report,checks:[{...c,status:'skipped'}]},policy).checks.status,'blocked');
 });

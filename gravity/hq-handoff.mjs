@@ -22,6 +22,7 @@ export async function observeHandoff(row,read,readPublicBuild){
   const raw=Array.isArray(runs?.check_runs)?runs.check_runs:[];
   report.checks=raw.filter(c=>hasId(c?.id)&&c.head_sha===row.commit).map(c=>({
     id:c.id,
+    appId:hasId(c.app?.id)?c.app.id:null,
     name:typeof c.name==='string'?c.name.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,140):'GitHub check',
     status:c.status==='completed'?(CHECK_STATES.has(c.conclusion)?c.conclusion:'unknown'):c.status==='in_progress'?'running':c.status==='queued'?'queued':'unknown',
   })).sort(compare);

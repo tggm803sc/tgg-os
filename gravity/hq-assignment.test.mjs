@@ -4,6 +4,7 @@ import {mkdtempSync,rmSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {approvedAssignment,assignmentRunner,reviewReadiness,sha256} from './hq-assignment.mjs';
+import {approvalCli} from './hq-approve.mjs';
 import {createHqGithub} from './hq-github.mjs';
 import {privateAssignmentStore,watchApprovedAssignments} from './hq-assignment-store.mjs';
 
@@ -166,4 +167,29 @@ test('same confirmed handoff observation deduplicates across worker restart',asy
   assert.equal((await again.observe('qa-doc-pilot')).changed,false);
   assert.equal(again.status('qa-doc-pilot').handoff.observedAt,100);
   assert.equal(seed.calls.filter(c=>c.method!=='GET').length,3);
+});
+
+test('operator verifier CLI reuses actual approved fixture and does not write receipts',async()=>{
+  const seeded=fixture(), store=memory();
+  const worker=assignmentRunner({withStore:store,host:seeded.host});
+  worker.approve(input());await worker.tick();
+  let writes=0,checkState='success',checkHead=commit,offline=false;
+  const env={TGG_HQ_APPROVAL_STORE:'/fixture-private',TGG_HQ_GITHUB_TOKEN:'fake-fixture-token'};
+  const opts={
+    makeStore:()=>fn=>store(s=>fn({...s,write(rows){writes++;s.write(rows);}})),
+    makeHost:()=>({readEvidence:async(_repo,tail)=>{
+      if(offline)throw Error('untrusted raw error');
+      if(tail.startsWith('/pulls/'))return {number:999,draft:true,state:'open',head:{sha:checkHead,ref:'builder/hq-qa-doc-pilot',repo:{full_name:repo}},base:{ref:'main',repo:{full_name:repo}}};
+      return {total_count:1,check_runs:[{id:273,name:'Exact app check',app:{id:101},head_sha:commit,status:'completed',conclusion:checkState}]};
+    }}),
+    readPolicy:()=>JSON.stringify({schema:1,repo,base:'main',physicalAndroidRequired:true,requiredChecks:[{name:'Exact app check',appId:101}]}),
+  };
+  const verify=()=>approvalCli(['verify','qa-doc-pilot','fixture.json'],env,opts);
+  assert.equal((await approvalCli(['verify','qa-doc-pilot'],env,opts)).checks.status,'unknown');
+  const all=await verify();assert.equal(all.checks.status,'verified');assert.equal(all.device.status,'unknown');assert.equal(all.canMerge,false);
+  checkState='failure';assert.equal((await verify()).checks.status,'blocked');
+  checkHead=base;assert.equal((await verify()).pr.status,'blocked');
+  offline=true;
+  const missing=await verify();assert.equal(missing.pr.reason,'github-evidence-unavailable');
+  assert.ok(!JSON.stringify(missing).includes('untrusted raw error'));assert.equal(writes,0);
 });
