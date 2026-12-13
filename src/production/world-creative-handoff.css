@@ -1,0 +1,5 @@
+.hq-creative-handoff a { overflow-wrap: anywhere; }
+.hq-creative-handoff textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; margin-top:.5rem; padding:.7rem; font:inherit; }
+.hq-creative-handoff label { display:block; margin-top:.65rem; }
+.hq-shot-id { display:inline-block; margin-inline-start:.3rem; font-size:.85rem; }
+.hq-creative-note { color:inherit; }
