@@ -6,6 +6,7 @@ import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
 import PreviewBrowser from './PreviewBrowser';
 import PhoneSceneCheck from './PhoneSceneCheck';
+import WorldCreativeHandoff from './WorldCreativeHandoff';
 
 const root = 'https://github.com/tggm803sc/';
 const storageKey = 'tgg.hq.operator-registry.v1';
@@ -157,6 +158,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     {view === 'Executive' && <>
       <PreviewBrowser />
       <PhoneSceneCheck />
+      <WorldCreativeHandoff />
       <section className="hub-panel" aria-labelledby="hq-scene-handoff">
         <h2 id="hq-scene-handoff">Scene brief to playtest</h2>
         <p>Open the brief, compare it with the playable build, then use the correct release check. These links do not import a project, approve a job or start a worker.</p>

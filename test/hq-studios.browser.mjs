@@ -39,6 +39,25 @@ try {
       assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
       if (steps) assert.equal(await launch.getByText(steps, { exact: true }).count(), 1);
     }
+    const creative = page.getByRole('region', { name: 'Storyboard to game asset' });
+    assert.equal(await creative.getByRole('listitem').count(), 3);
+    assert.ok(await creative.getByText(/generation, and publishing are not enabled here/).isVisible());
+    assert.match(await creative.getByRole('link', { name: 'Open provider setup' }).getAttribute('href'), /^https:\/\/github\.com\/tggm803sc\/tggm\/tree\/main\/tgg-higgsfield$/);
+    const extra = [];
+    page.on('request', req => { if (!['GET','HEAD'].includes(req.method())) extra.push(req.url()); });
+    await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+    await creative.getByRole('button',{name:'Copy review brief'}).click();
+    await creative.getByText('Review brief copied. No generation was requested.').waitFor();
+    const packet=JSON.parse(await page.evaluate(()=>navigator.clipboard.readText()));
+    assert.equal(packet.project,'tgg-world');
+    assert.equal(packet.scene,'NL-04-S03');
+    assert.equal(packet.asset,'NEW-2B-DESK-01');
+    assert.equal(packet.providerLane,'tgg-higgsfield');
+    assert.equal(packet.executionApproved,false);
+    assert.equal(packet.publishApproved,false);
+    assert.deepEqual(extra,[]);
+    await creative.getByRole('heading').scrollIntoViewIfNeeded();
+    if(width===390) await page.screenshot({path:'hq-studios-390-creative-handoff.png'});
     const handoff = page.getByRole('region',{name:'Scene brief to playtest'});
     assert.equal(await handoff.getByRole('listitem').count(),4);
     assert.ok(await handoff.getByText(/browser emulation, not a physical Android phone/).isVisible());
