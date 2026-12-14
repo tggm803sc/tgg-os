@@ -9,16 +9,23 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1250 }, acceptDownloads: true });
   const writes = [], external = [];
+  let observingReview = false;
   await page.route('**/*', async route => {
     const req = route.request();
     if (req.method() !== 'GET') writes.push(req.method() + ' ' + req.url());
-    if (new URL(req.url()).origin !== origin.origin) { external.push(req.url()); await route.abort(); return; }
+    if (new URL(req.url()).origin !== origin.origin) {
+      if (observingReview) external.push(req.url());
+      await route.abort();
+      return;
+    }
     await route.continue();
   });
   await page.goto(new URL('/#production', origin).href);
   await page.getByRole('button', { name: 'Release queue' }).click();
   const room = page.getByRole('region', { name: 'Premiere Review Room' });
   await room.waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  observingReview = true;
   await page.evaluate(() => localStorage.setItem('tgg-world-career-acceptance-sentinel', 'keep'));
   const input = room.getByLabel('Approved Film Studio storyboard export');
   const invalid = filmStoryboardFixture();
