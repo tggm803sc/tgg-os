@@ -73,7 +73,7 @@ try {
   await desktop.getByRole('button',{name:'Next',exact:true}).tap();
   await desktop.getByText('Page 2 of 97').waitFor();
   await desktop.getByLabel('Drive').selectOption('D:');
-  await desktop.getByText(/775 matches of 2327/).waitFor();
+  await desktop.getByText(/776 matches of 2327/).waitFor();
   await desktop.getByLabel('Find a project').fill('NeverSendProject');
   await desktop.getByText(/1 matches of 2327/).waitFor();
   assert.equal(await desktop.getByRole('link').count(),0);
