@@ -1,0 +1,36 @@
+.tgg-premiere fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  border: 1px solid var(--line, #344054);
+  border-radius: .7rem;
+  margin-block: .7rem;
+}
+.tgg-premiere label {
+  display: grid;
+  gap: .3rem;
+  min-width: 0;
+}
+.tgg-premiere input, .tgg-premiere select, .tgg-premiere textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+  color-scheme: dark;
+}
+.tgg-premiere textarea { min-height: 3.7rem; }
+.tgg-premiere video {
+  display: block;
+  width: 100%;
+  max-height: 22rem;
+  background: #111722;
+  border-radius: .5rem;
+}
+.tgg-premiere-columns {
+  display: grid;
+  gap: .85rem;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.tgg-premiere-note { display: grid; gap: .55rem; }
+@media(max-width: 720px) { .tgg-premiere-columns { grid-template-columns: minmax(0,1fr); } }
