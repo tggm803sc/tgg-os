@@ -1,3 +1,4 @@
+import PremiereReviewRoom from './PremiereReviewRoom';
 import { useEffect, useState, type FormEvent } from 'react';
 import registry from './registry.json';
 import studios from './studioDestinations.json';
@@ -149,6 +150,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     </header>
     <nav aria-label="Headquarters views">{sections.map((item) =>
       <button key={item} type="button" className="control-secondary" aria-pressed={view === item} onClick={() => setView(item)}>{item}</button>)}</nav>
+    {view === 'Release queue' && <PremiereReviewRoom />}
     <p aria-live="polite">Evidence snapshot {evidence.checkedAt}
       {' · '}<button className="control-secondary" type="button" onClick={() => void refresh()} disabled={refreshing}>{refreshing ? 'Refreshing…' : 'Reload evidence'}</button>
     </p>

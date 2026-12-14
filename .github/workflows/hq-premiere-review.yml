@@ -1,0 +1,52 @@
+name: TGG HQ Premiere Review Room acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/production/PremiereReviewRoom.tsx'
+      - 'src/production/premiere-review*'
+      - 'src/production/ProductionHQ.tsx'
+      - 'test/premiere-review*'
+      - '.github/workflows/hq-premiere-review.yml'
+permissions:
+  contents: read
+jobs:
+  offline-review:
+    if: github.event.pull_request.head.ref == 'dot/tgg-os-premiere-review-room'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node --test test/premiere-review.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Make isolated synthetic two-beat cut
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -v error -nostdin -f lavfi -i 'color=c=0x38445e:s=320x180:r=24:d=1' \
+            -f lavfi -i 'color=c=0x151a2e:s=320x180:r=24:d=1.5' \
+            -filter_complex '[0:v][1:v]concat=n=2:v=1:a=0[out]' -map '[out]' -c:v libvpx-vp9 \
+            -pix_fmt yuv420p -an "$RUNNER_TEMP/premiere-fixture.webm"
+      - name: Open existing HQ Release queue in Chromium
+        run: |
+          set -euo pipefail
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/premiere-vite.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ >/dev/null
+          node test/premiere-review.browser.mjs http://127.0.0.1:4173/ "$RUNNER_TEMP/premiere-fixture.webm"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hq-premiere-review-evidence
+          path: tgg-premiere-review-room.png
+          retention-days: 14
+          if-no-files-found: error
