@@ -59,6 +59,25 @@ try {
       assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const catalog=page.getByRole('region',{name:'TGG tools · build on what exists'});
+    assert.equal(await catalog.getByRole('listitem',{includeHidden:true}).count(),20);
+    // Fixture only: keep this browser acceptance independent of GitHub API limits.
+    await page.route('https://api.github.com/repos/tggm803sc/tggm/**', route => {
+      const repo={full_name:'tggm803sc/tggm'};
+      const sha='a'.repeat(40);
+      const url=new URL(route.request().url());
+      const body=url.pathname.endsWith('/pulls/559')
+        ? {number:559,state:'open',draft:true,head:{sha,ref:'fixture',repo},base:{ref:'main',repo}}
+        : {total_count:1,workflow_runs:[{id:2,workflow_id:3,name:'Test fixture',event:'pull_request',status:'completed',conclusion:'success',head_sha:sha,head_branch:'fixture',head_repository:repo}]};
+      return route.fulfill({json:body,headers:{'access-control-allow-origin':'*'}});
+    });
+    await page.getByRole('button', { name: 'Release queue', exact: true }).click();
+    const desk=page.getByRole('region',{name:'TGG Draft Desk'});
+    await desk.getByLabel('GitHub PR number').fill('559');
+    await desk.getByRole('button',{name:'Check exact draft'}).click();
+    await desk.getByText(/Required review, current-base acceptance and release approval are separate/).waitFor();
+    assert.ok(await desk.getByText(/Main target · Draft/).isVisible());
+    if(width===390) await desk.screenshot({path:'hq-studios-390-draft-desk.png'});
     await page.getByRole('button', { name: 'Task queue', exact: true }).click();
     await page.getByRole('heading', { name: 'Task queue', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Executive', exact: true }).click();

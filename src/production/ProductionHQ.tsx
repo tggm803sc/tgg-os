@@ -5,6 +5,7 @@ import baseline from '../../public/production-evidence.json';
 import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
 import PreviewBrowser from './PreviewBrowser';
+import { DraftDesk, ToolCatalog } from './DraftDesk';
 import PhoneSceneCheck from './PhoneSceneCheck';
 
 const root = 'https://github.com/tggm803sc/';
@@ -179,6 +180,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
               aria-label={'Open ' + studio.name + ' in a new tab'}>{studio.kind === 'Inside TGG World' ? 'Open TGG World' : 'Open workspace'} ↗</a>
           </article>)}</div>
       </section>
+      <ToolCatalog />
       <section className="hub-panel"><h2>Release readiness</h2><p>Five gates at 20 points each. Unscored products lack verified gate evidence. Each link identifies evidence for the audited scope.</p>
         <div className="hq-grid">{registry.products.map((product) => {
           const gates = roster?.privateReadiness.find(({ title }) => title === product.title)?.gates ?? product.gates;
@@ -201,6 +203,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
       </div></section>
     </>}
     {showWork && <>
+      {view === 'Release queue' && <DraftDesk />}
       <section className="hub-panel"><h2>{view}</h2>
         {view === 'Departments' && <><label>Department<select value={department} onChange={(event) => setDepartment(Number(event.currentTarget.value))}>
           {registry.departments.map(([name], index) => <option value={index} key={name}>{name}</option>)}
