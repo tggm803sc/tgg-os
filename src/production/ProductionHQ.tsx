@@ -30,7 +30,74 @@ type Roster = {
   repositories: { name: string; visibility: string; branch: string; url: string }[];
   privateReadiness: { title: string; gates: string[] }[];
 };
-const sections = ['Executive', 'Departments', 'Task queue', 'Release queue', 'GitHub evidence', 'Deployments', 'Registry'];
+const sections = ['Executive', 'Departments', 'Task queue', 'Release queue', 'GitHub evidence', 'Deployments', 'Registry', 'Desktop Catalog'];
+
+type DesktopEntry = { label: string; path: string; kind: string; drive: string };
+const desktopKinds: Record<string, string> = {
+  'project-or-app-candidate': 'Project or app candidate',
+  'archive-not-opened': 'Archive',
+  'executable-or-script-not-run': 'Installer, executable or script',
+  'reference-file-not-opened': 'Reference file',
+  'linked-location-not-opened': 'Linked location',
+};
+
+function DesktopCatalog() {
+  const [entries, setEntries] = useState<DesktopEntry[]>([]);
+  const [name, setName] = useState('');
+  const [search, setSearch] = useState('');
+  const [drive, setDrive] = useState('');
+  const [kind, setKind] = useState('');
+  const [page, setPage] = useState(0);
+  const [notice, setNotice] = useState('');
+  const results = entries.filter(e => (!drive || e.drive === drive) && (!kind || e.kind === kind)
+    && (e.label + ' ' + e.path).toLowerCase().includes(search.trim().toLowerCase()));
+  const pages = Math.max(1, Math.ceil(results.length / 24));
+  async function load(file?: File) {
+    if (!file) return;
+    try {
+      if (file.size > 4 * 1024 * 1024) throw Error('Catalog is larger than 4 MB.');
+      const root = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      if (root?.format !== 'tgg-desktop-catalog-v1' || !Array.isArray(root.items) || root.items.length > 15000) throw Error('Choose a TGG Desktop Catalog JSON file.');
+      const parsed: DesktopEntry[] = [];
+      const seen = new Set<string>();
+      for (const e of root.items) {
+        if (!e || typeof e.label !== 'string' || !e.label.length || e.label.length > 260
+          || typeof e.path !== 'string' || e.path.length > 1024 || !/^[CDE]:\\/.test(e.path)
+          || typeof e.kind !== 'string' || !Object.prototype.hasOwnProperty.call(desktopKinds, e.kind)
+          || e.launchEnabled !== false || e.drive !== e.path.slice(0, 2)
+          || /(^|[\\/])\.\.?([\\/]|$)|[\x00-\x1f]/.test(e.path)) throw Error('An entry is invalid or is marked to launch. Nothing was imported.');
+        const key = e.path.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        parsed.push({ label:e.label, path:e.path, kind:e.kind, drive:e.drive });
+      }
+      setEntries(parsed); setName(file.name); setPage(0); setNotice('');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not read the catalog.');
+    }
+  }
+  return <section className="hub-panel" aria-label="Desktop Catalog">
+    <h2>Desktop Catalog</h2>
+    <p>Find the TGG projects and apps already on your Studio PC. This list stays in this tab. It does not upload files, run programs, or connect the desktop remotely.</p>
+    <div className="hq-form">
+      <label>Import local catalog<input type="file" accept=".json,application/json" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void load(file); }} /></label>
+      <label>Find a project<input type="search" value={search} onChange={e => {setSearch(e.target.value); setPage(0);}} /></label>
+      <label>Drive<select value={drive} onChange={e => {setDrive(e.target.value); setPage(0);}}><option value="">All drives</option>{['C:', 'D:', 'E:'].map(d => <option key={d}>{d}</option>)}</select></label>
+      <label>Item type<select value={kind} onChange={e => {setKind(e.target.value); setPage(0);}}><option value="">All types</option>{Object.entries(desktopKinds).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+    </div>
+    {notice && <p role="alert">{notice}</p>}
+    {name && <>
+      <p role="status">{name}: {results.length} matches of {entries.length} cataloged entries.</p>
+      <button type="button" onClick={() => {setEntries([]);setName('');setPage(0);setNotice('');}}>Clear catalog</button>
+      <ul>{results.slice(page * 24, page * 24 + 24).map(e => <li key={e.path}>
+        <strong>{e.label}</strong> · {desktopKinds[e.kind]}<br /><code style={{overflowWrap:'anywhere'}}>{e.path}</code>
+      </li>)}</ul>
+      <button type="button" disabled={page === 0} onClick={() => setPage(page-1)}>Previous</button>
+      <span> Page {page+1} of {pages} </span>
+      <button type="button" disabled={page+1 >= pages} onClick={() => setPage(page+1)}>Next</button>
+    </>}
+  </section>;
+}
 
 function loadRoster(): Roster | null {
   try {
@@ -242,6 +309,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
         {evidence.sourceCommit && <> · <a href={root + 'tgg-os/commit/' + evidence.sourceCommit}>Source revision {evidence.sourceCommit.slice(0, 8)}</a></>}</p><p>HTTP reachability is recorded separately from functional and device acceptance.</p>
       <ul>{evidence.endpoints.map((item) => <li key={item.url}><a href={item.url}>{item.name}</a> · {item.status || 'Request unavailable'}</li>)}</ul>
     </section>}
+    {view === 'Desktop Catalog' && <DesktopCatalog />}
     {view === 'Registry' && <section className="hub-panel"><h2>Repository registry</h2>
       <p>{roster ? roster.repositories.length + ' operator records on this device.' : registry.repositories.length + ' public repositories. Import the operator registry to view the restricted inventory on this device.'}</p>
       <label>Operator registry JSON<input type="file" accept=".json,application/json" onChange={(event) => {
