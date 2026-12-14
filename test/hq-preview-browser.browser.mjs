@@ -57,5 +57,32 @@ try {
   await refresh();await box.getByText(/No public reading available/).waitFor();
   assert.equal(await box.getByText('Passed',{exact:true}).count(),0);
   assert.deepEqual(badRequests,[]);assert.deepEqual(errors,[]);
+  await page.getByRole('button',{name:'Desktop Catalog',exact:true}).tap();
+  const desktop=page.getByRole('region',{name:'Desktop Catalog'});
+  const localRequests=[];
+  const capture=req=>{ if (/CatalogFixture|NeverSendProject|tgg-desktop-catalog-v1/i.test(req.url()+' '+String(req.postData()))) localRequests.push(req.url()); };
+  page.on('request',capture);
+  const catalog={format:'tgg-desktop-catalog-v1',items:Array.from({length:2327},(_,i)=>{
+    const drive=['C:','D:','E:'][i%3];
+    const label=i===2326?'NeverSendProject':'CatalogFixture '+i;
+    return {label,drive,path:drive+'\\TGG\\'+label,kind:i%2?'archive-not-opened':'project-or-app-candidate',launchEnabled:false};
+  })};
+  const file=(value)=>({name:'CatalogFixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});
+  await desktop.getByLabel('Import local catalog').setInputFiles(file(catalog));
+  await desktop.getByText(/2327 matches of 2327/).waitFor();
+  await desktop.getByRole('button',{name:'Next',exact:true}).tap();
+  await desktop.getByText('Page 2 of 97').waitFor();
+  await desktop.getByLabel('Drive').selectOption('D:');
+  await desktop.getByText(/775 matches of 2327/).waitFor();
+  await desktop.getByLabel('Find a project').fill('NeverSendProject');
+  await desktop.getByText(/1 matches of 2327/).waitFor();
+  assert.equal(await desktop.getByRole('link').count(),0);
+  await desktop.getByLabel('Import local catalog').setInputFiles(file({...catalog,items:[{...catalog.items[0],launchEnabled:true}]}));
+  await desktop.getByRole('alert').getByText(/marked to launch/).waitFor();
+  await desktop.getByRole('button',{name:'Clear catalog'}).tap();
+  assert.equal(await desktop.getByText('NeverSendProject',{exact:true}).count(),0);
+  assert.deepEqual(localRequests,[]);
+  assert.deepEqual(errors,[]);
+  console.log('390px Desktop Catalog: imports 2,327 local metadata entries, pages and filters, rejects launches, clears without network transfer.');
   console.log('390px Preview Browser: live stamp, exact public candidate and job, queued/running/stale/failed/timeout/passed/wrong-SHA, safe step labels, GET only.');
 }finally{await browser.close();}
