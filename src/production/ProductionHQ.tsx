@@ -177,7 +177,19 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
             {studio.steps && <p className="hq-studio-steps">{studio.steps}</p>}
             <a className="hq-studio-open" href={studio.href} target="_blank" rel="noopener noreferrer"
               aria-label={'Open ' + studio.name + ' in a new tab'}>{studio.kind === 'Inside TGG World' ? 'Open TGG World' : 'Open workspace'} ↗</a>
-          </article>)}</div>
+          </article>)}
+          <article>
+            <span className="hq-studio-kind">Windows · Private test candidate</span>
+            <h3>TGG Engine Studio 2027</h3>
+            <p>Playtest in the Windows app and use TV fullscreen without leaving the disposable game room. The combined updater and fullscreen candidate is not a public release.</p>
+            <p className="hq-studio-steps">Windows packaging and browser handoff passed on candidate <code>5d88e10</code>. Physical Windows and TV acceptance are separate. Open the installed Studio shortcut on Windows; this page cannot install, restart or control the app.</p>
+            <div className="hub-links">
+              <a href={root + 'tggm/pull/699'} target="_blank" rel="noopener noreferrer">Candidate and status ↗</a>
+              <a href={root + 'tggm/actions/runs/49500258171'} target="_blank" rel="noopener noreferrer">Windows build evidence ↗</a>
+              <a href={root + 'tggm/actions/runs/49500258300'} target="_blank" rel="noopener noreferrer">Fullscreen handoff evidence ↗</a>
+            </div>
+          </article>
+        </div>
       </section>
       <section className="hub-panel"><h2>Release readiness</h2><p>Five gates at 20 points each. Unscored products lack verified gate evidence. Each link identifies evidence for the audited scope.</p>
         <div className="hq-grid">{registry.products.map((product) => {
