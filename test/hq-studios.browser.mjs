@@ -32,7 +32,22 @@ try {
     await page.goto(process.argv[2] + '#production');
     await page.getByRole('heading', { name: 'Production Headquarters' }).waitFor();
     const launch = page.getByRole('region', { name: 'Open the TGG studios' });
-    assert.equal(await launch.getByRole('link').count(), studios.length);
+    assert.equal(await launch.getByRole('link', { name: /^Open .+ in a new tab$/ }).count(), studios.length);
+    assert.equal(await launch.getByRole('link').count(), studios.length + 3);
+    const windows = launch.getByRole('article').filter({ has: page.getByRole('heading', { name: 'TGG Engine Studio 2027', exact: true }) });
+    assert.equal(await windows.count(), 1);
+    const expectedWindows = {
+      'Candidate and status ↗':'https://github.com/tggm803sc/tggm/pull/699',
+      'Windows build evidence ↗':'https://github.com/tggm803sc/tggm/actions/runs/49500258171',
+      'Fullscreen handoff evidence ↗':'https://github.com/tggm803sc/tggm/actions/runs/49500258300',
+    };
+    assert.equal(await windows.getByRole('link').count(), Object.keys(expectedWindows).length);
+    for (const [name, href] of Object.entries(expectedWindows)) {
+      const field = windows.getByRole('link', {name, exact:true});
+      assert.equal(await field.getAttribute('href'), href);
+      assert.equal(await field.getAttribute('rel'), 'noopener noreferrer');
+    }
+    assert.ok(await windows.getByText(/Physical Windows and TV acceptance are separate/).isVisible());
     for (const { name, href, steps } of studios) {
       const link = launch.getByRole('link', { name: 'Open ' + name + ' in a new tab' });
       assert.equal(await link.getAttribute('href'), href);
