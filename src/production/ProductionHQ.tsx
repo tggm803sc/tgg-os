@@ -5,6 +5,7 @@ import baseline from '../../public/production-evidence.json';
 import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
 import PreviewBrowser from './PreviewBrowser';
+import { DraftDesk, ToolCatalog } from './DraftDesk';
 import PhoneSceneCheck from './PhoneSceneCheck';
 
 const root = 'https://github.com/tggm803sc/';
@@ -155,6 +156,29 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     {notice && <p role="status">{notice}</p>}
     {evidence.errors.length > 0 && <details><summary>Evidence collection gaps ({evidence.errors.length})</summary><ul>{evidence.errors.map((error) => <li key={error}>{error}</li>)}</ul></details>}
     {view === 'Executive' && <>
+      <section className="hub-panel" aria-labelledby="hq-home-base">
+        <h2 id="hq-home-base">TGG Headquarters · Home Base</h2>
+        <p>Review the Windows Studio candidate, open the browser game preview, or check what still needs verification. This panel does not start workers, install, stage, merge, or publish.</p>
+        <div className="hq-grid">
+          <article><h3>TGG Engine Studio 2027</h3>
+            <p>Windows candidate only. A mirrored Samsung picture was confirmed; direct TV browser playback is separate. This is not the playable browser game.</p>
+            <a href={root + 'tggm/pull/699'} target="_blank" rel="noopener noreferrer">Review Windows Studio draft #699 ↗</a>
+          </article>
+          <article><h3>TGG Remote</h3>
+            <p>View-only Studio window sharing in draft. Nothing is connected or streaming from Headquarters.</p>
+            <a href={root + 'tggm/pull/667'} target="_blank" rel="noopener noreferrer">Review TGG Remote draft #667 ↗</a>
+          </article>
+          <article><h3>TGG Autopilot</h3>
+            <p>Read the existing playtesting guide. No running worker or approval is implied.</p>
+            <a href={root + 'tggm/blob/main/docs/TGG-AUTOPILOT-PLAYTESTING-SYSTEM.md'} target="_blank" rel="noopener noreferrer">Read Autopilot playtesting guide ↗</a>
+          </article>
+          <article><h3>Release evidence</h3>
+            <p>The existing GitHub evidence view shows recorded checks. Use the separate Preview Browser below for the game.</p>
+            <button type="button" className="control-secondary" onClick={() => setView('GitHub evidence')}>Open GitHub evidence</button>
+            <p><a href={root + 'tggm/commit/f34139f477c3b7161b667e410d3b161b04ef47c3'} target="_blank" rel="noopener noreferrer">Windows candidate source revision ↗</a></p>
+          </article>
+        </div>
+      </section>
       <PreviewBrowser />
       <PhoneSceneCheck />
       <section className="hub-panel" aria-labelledby="hq-scene-handoff">
@@ -179,6 +203,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
               aria-label={'Open ' + studio.name + ' in a new tab'}>{studio.kind === 'Inside TGG World' ? 'Open TGG World' : 'Open workspace'} ↗</a>
           </article>)}</div>
       </section>
+      <ToolCatalog />
       <section className="hub-panel"><h2>Release readiness</h2><p>Five gates at 20 points each. Unscored products lack verified gate evidence. Each link identifies evidence for the audited scope.</p>
         <div className="hq-grid">{registry.products.map((product) => {
           const gates = roster?.privateReadiness.find(({ title }) => title === product.title)?.gates ?? product.gates;
@@ -201,6 +226,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
       </div></section>
     </>}
     {showWork && <>
+      {view === 'Release queue' && <DraftDesk />}
       <section className="hub-panel"><h2>{view}</h2>
         {view === 'Departments' && <><label>Department<select value={department} onChange={(event) => setDepartment(Number(event.currentTarget.value))}>
           {registry.departments.map(([name], index) => <option value={index} key={name}>{name}</option>)}
