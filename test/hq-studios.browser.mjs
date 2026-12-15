@@ -30,6 +30,14 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(process.argv[2] + '#production');
+    const homeBase = page.getByRole('region', { name: 'TGG Headquarters · Home Base' });
+    await homeBase.waitFor();
+    assert.equal(await homeBase.getByRole('link', { name: /Windows Studio draft/ }).getAttribute('href'), 'https://github.com/tggm803sc/tggm/pull/699');
+    assert.ok(await homeBase.getByText(/physical-device check pending/).isVisible());
+    assert.ok(await homeBase.getByRole('link', { name: /Autopilot playtesting guide/ }).isVisible());
+    await homeBase.getByRole('button', { name: 'Open GitHub evidence' }).click();
+    assert.equal(await page.getByRole('button', {name:'GitHub evidence',exact:true}).getAttribute('aria-pressed'), 'true');
+    await page.getByRole('button', {name:'Executive',exact:true}).click();
     await page.getByRole('heading', { name: 'Production Headquarters' }).waitFor();
     const launch = page.getByRole('region', { name: 'Open the TGG studios' });
     assert.equal(await launch.getByRole('link').count(), studios.length);
