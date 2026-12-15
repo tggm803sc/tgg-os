@@ -33,7 +33,7 @@ try {
     const homeBase = page.getByRole('region', { name: 'TGG Headquarters · Home Base' });
     await homeBase.waitFor();
     assert.equal(await homeBase.getByRole('link', { name: /Windows Studio draft/ }).getAttribute('href'), 'https://github.com/tggm803sc/tggm/pull/699');
-    assert.ok(await homeBase.getByText(/physical-device check pending/).isVisible());
+    assert.ok(await homeBase.getByText(/A mirrored Samsung picture was confirmed; direct TV browser playback is separate/).isVisible());
     assert.ok(await homeBase.getByRole('link', { name: /Autopilot playtesting guide/ }).isVisible());
     assert.equal(await homeBase.getByRole('link', { name: /TGG Remote draft/ }).getAttribute('href'), 'https://github.com/tggm803sc/tggm/pull/667');
     assert.ok(await homeBase.getByText('View-only Studio window sharing in draft.', { exact: false }).isVisible());
