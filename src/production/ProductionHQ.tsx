@@ -156,6 +156,25 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     {notice && <p role="status">{notice}</p>}
     {evidence.errors.length > 0 && <details><summary>Evidence collection gaps ({evidence.errors.length})</summary><ul>{evidence.errors.map((error) => <li key={error}>{error}</li>)}</ul></details>}
     {view === 'Executive' && <>
+      <section className="hub-panel" aria-labelledby="hq-home-base">
+        <h2 id="hq-home-base">TGG Headquarters · Home Base</h2>
+        <p>Review the Windows Studio candidate, open the browser game preview, or check what still needs verification. This panel does not start workers, install, stage, merge, or publish.</p>
+        <div className="hq-grid">
+          <article><h3>TGG Engine Studio 2027</h3>
+            <p>Windows candidate only. Samsung TV physical-device check pending. This is not the playable browser game.</p>
+            <a href={root + 'tggm/pull/699'} target="_blank" rel="noopener noreferrer">Review Windows Studio draft #699 ↗</a>
+          </article>
+          <article><h3>TGG Autopilot</h3>
+            <p>Read the existing playtesting guide. No running worker or approval is implied.</p>
+            <a href={root + 'tggm/blob/main/docs/TGG-AUTOPILOT-PLAYTESTING-SYSTEM.md'} target="_blank" rel="noopener noreferrer">Read Autopilot playtesting guide ↗</a>
+          </article>
+          <article><h3>Release evidence</h3>
+            <p>The existing GitHub evidence view shows recorded checks. Use the separate Preview Browser below for the game.</p>
+            <button type="button" className="control-secondary" onClick={() => setView('GitHub evidence')}>Open GitHub evidence</button>
+            <p><a href={root + 'tggm/commit/f34139f477c3b7161b667e410d3b161b04ef47c3'} target="_blank" rel="noopener noreferrer">Windows candidate source revision ↗</a></p>
+          </article>
+        </div>
+      </section>
       <PreviewBrowser />
       <PhoneSceneCheck />
       <section className="hub-panel" aria-labelledby="hq-scene-handoff">
