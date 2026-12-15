@@ -161,8 +161,12 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
         <p>Review the Windows Studio candidate, open the browser game preview, or check what still needs verification. This panel does not start workers, install, stage, merge, or publish.</p>
         <div className="hq-grid">
           <article><h3>TGG Engine Studio 2027</h3>
-            <p>Windows candidate only. Samsung TV physical-device check pending. This is not the playable browser game.</p>
+            <p>Windows candidate only. A mirrored Samsung picture was confirmed; direct TV browser playback is separate. This is not the playable browser game.</p>
             <a href={root + 'tggm/pull/699'} target="_blank" rel="noopener noreferrer">Review Windows Studio draft #699 ↗</a>
+          </article>
+          <article><h3>TGG Remote</h3>
+            <p>View-only Studio window sharing in draft. Nothing is connected or streaming from Headquarters.</p>
+            <a href={root + 'tggm/pull/667'} target="_blank" rel="noopener noreferrer">Review TGG Remote draft #667 ↗</a>
           </article>
           <article><h3>TGG Autopilot</h3>
             <p>Read the existing playtesting guide. No running worker or approval is implied.</p>
