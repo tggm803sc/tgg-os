@@ -35,6 +35,8 @@ try {
     assert.equal(await homeBase.getByRole('link', { name: /Windows Studio draft/ }).getAttribute('href'), 'https://github.com/tggm803sc/tggm/pull/699');
     assert.ok(await homeBase.getByText(/physical-device check pending/).isVisible());
     assert.ok(await homeBase.getByRole('link', { name: /Autopilot playtesting guide/ }).isVisible());
+    assert.equal(await homeBase.getByRole('link', { name: /TGG Remote draft/ }).getAttribute('href'), 'https://github.com/tggm803sc/tggm/pull/667');
+    assert.ok(await homeBase.getByText('View-only Studio window sharing in draft.', { exact: false }).isVisible());
     await homeBase.getByRole('button', { name: 'Open GitHub evidence' }).click();
     assert.equal(await page.getByRole('button', {name:'GitHub evidence',exact:true}).getAttribute('aria-pressed'), 'true');
     await page.getByRole('button', {name:'Executive',exact:true}).click();
