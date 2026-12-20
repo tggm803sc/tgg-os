@@ -1,0 +1,25 @@
+name: TGG Calculator Android
+on:
+  push:
+    branches: [feat/tgg-calculator-2027]
+    paths:
+      - 'tgg-calculator/**'
+      - '.github/workflows/tgg-calculator-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calculator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test calculator
+        run: node tgg-calculator/test.cjs
+      - name: Build and verify debug APK
+        run: bash tgg-calculator/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TGG-Calculator-2027-debug
+          path: tgg-calculator/build/TGG-Calculator-2027-debug.apk
+          if-no-files-found: error
