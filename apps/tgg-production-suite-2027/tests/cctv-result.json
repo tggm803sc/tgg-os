@@ -1,0 +1,13 @@
+{
+  "passed": 7,
+  "verified": [
+    "no prior frame => no motion",
+    "unchanged frame => no motion",
+    "exact half-frame change",
+    "small noise suppressed",
+    "size mismatch resets detector",
+    "camera starts inactive",
+    "bounded event storage"
+  ],
+  "scope": "Motion algorithm and initial local privacy state; not a live camera test."
+}

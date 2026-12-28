@@ -1,0 +1,66 @@
+name: TGG Production Suite free isolated build
+on:
+  push:
+    branches: ['codex/tgg-production-suite-2027-v02-20261227']
+permissions:
+  contents: read
+jobs:
+  core-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/tgg-production-suite-2027
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: node tests/core.mjs && node tests/cctv.mjs
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser.py
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/tgg-production-suite-2027
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Install free Android build platforms
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Compile / sign / verify
+        run: bash android/build-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TGG-Android-APK
+          path: apps/tgg-production-suite-2027/artifacts/*-debug.apk
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: apps/tgg-production-suite-2027
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '8.0.x'}
+      - run: dotnet publish windows/TggDesktop.csproj -c Release -r win-x64 --self-contained false -o artifacts/windows
+      - shell: pwsh
+        run: |
+          if (!(Test-Path artifacts/windows/TGG-Desktop-2027.exe)) { throw 'Missing EXE' }
+          if (!(Test-Path artifacts/windows/assets/index.html) -or !(Test-Path artifacts/windows/assets/cctv.html)) { throw 'Missing assets' }
+          Get-ChildItem artifacts/windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TGG-Windows-Desktop
+          path: apps/tgg-production-suite-2027/artifacts/windows/
+          retention-days: 1
+          if-no-files-found: error

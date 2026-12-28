@@ -1,0 +1,18 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../cctv.html',import.meta.url),'utf8');
+const code=html.split('<script>')[1].split('</script>')[0].replace(/setupUI\(\);renderEvents\(\);\s*$/,'');
+const elements=new Map(),getElementById=id=>{if(!elements.has(id))elements.set(id,{value:'55',checked:false,style:{},classList:{toggle(){}},addEventListener(){}});return elements.get(id)};
+const document={getElementById,addEventListener(){}};const window={addEventListener(){}};
+const ctx=vm.createContext({document,window,Math,Date,console,Uint8ClampedArray});
+vm.runInContext(code,ctx);
+const result=vm.runInContext(`(()=>{let p=[];const check=(label,ok)=>{if(!ok)throw Error(label);p.push(label)};
+ let a=new Uint8ClampedArray([0,0,0,255,50,50,50,255,100,100,100,255,200,200,200,255]);
+ let b=new Uint8ClampedArray(a),c=new Uint8ClampedArray(a);b[0]=b[1]=b[2]=255;b[4]=b[5]=b[6]=240;c[0]=c[1]=c[2]=8;
+ check('no prior frame => no motion',motionScore(null,a,20)===0);
+ check('unchanged frame => no motion',motionScore(a,a,20)===0);
+ check('exact half-frame change',motionScore(a,b,20)===.5);
+ check('small noise suppressed',motionScore(a,c,20)===0);
+ check('size mismatch resets detector',motionScore(a,new Uint8ClampedArray(4),20)===0);
+ check('camera starts inactive',active===false&&stream===null&&rec===null);
+ check('bounded event storage',maxBytes===96*1024*1024&&maxEvents===40);
+ return p;})()`,ctx);console.log(JSON.stringify({passed:result.length,verified:result,scope:'Motion algorithm and initial local privacy state; not a live camera test.'},null,2));
