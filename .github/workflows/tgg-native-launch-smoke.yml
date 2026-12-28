@@ -1,0 +1,131 @@
+name: TGG exact-artifact native launch smoke
+on:
+  push:
+    branches: ['codex/tgg-production-suite-2027-v02-20261227']
+    paths: ['.github/workflows/tgg-native-launch-smoke.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  android-emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    steps:
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Download exact verified Android artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: TGG-Android-APK
+          run-id: '52194416569'
+          github-token: ${{ github.token }}
+          path: /tmp/tgg-apks
+      - name: Check delivered APK hashes
+        run: |
+          cd /tmp/tgg-apks
+          cat > /tmp/tgg-sha256 <<'SHA'
+          5dec80b9a43d20514959122c80d1ddce0d395a1f36ec2a4b666d7c04049e9b2b  TGG-Sound-Studio-2027-debug.apk
+          b38985d43c6f8576044fad2a7e0024182aae6cf6a57f20b41f533eb9428b817a  TGG-Piano-2027-debug.apk
+          7472299ad9e15437b94ec14b74b64d1f5489b175805215bc223d0485ad548b26  TGG-FX-Lab-2027-debug.apk
+          a5ae39d371d8faf71ab6385f9b260eae35a614a39ac2b3011e6c8b93c7ddf926  TGG-CCTV-2027-debug.apk
+          SHA
+          sha256sum -c /tmp/tgg-sha256
+      - name: Provision official Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm || { echo 'No KVM device on standard runner; emulator cannot be certified.'; exit 1; }
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          sdk="$RUNNER_TEMP/tgg-android-sdk"
+          mkdir -p "$sdk/cmdline-tools"
+          curl --fail --location --retry 3 --silent --show-error 'https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip' -o "$RUNNER_TEMP/android-tools.zip"
+          echo '4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583  '"$RUNNER_TEMP/android-tools.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$RUNNER_TEMP/tgg-android-unpack"
+          mv "$RUNNER_TEMP/tgg-android-unpack/cmdline-tools" "$sdk/cmdline-tools/latest"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$manager" --sdk_root="$sdk" --licenses >/dev/null
+          set -o pipefail
+          "$manager" --sdk_root="$sdk" --install 'platform-tools' 'emulator' 'system-images;android-35;google_apis;x86_64'
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk/emulator" >> "$GITHUB_PATH"
+          echo "$sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+      - name: Boot Android 15 and test exact APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/tgg-native-proof
+          echo no | avdmanager create avd --force -n tgg35 -k 'system-images;android-35;google_apis;x86_64' -d pixel
+          emulator -avd tgg35 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back emulated -camera-front emulated -accel on > /tmp/tgg-native-proof/emulator.log 2>&1 &
+          timeout 240 adb wait-for-device
+          for i in {1..120}; do [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == '1' ]] && break; sleep 2; done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb logcat -c
+          test_one() {
+            local apk=$1 pkg=$2 label=$3 tag=$4
+            adb install -r "/tmp/tgg-apks/$apk"
+            adb shell am start -W -n "$pkg/com.tgg.platform.MainActivity" | tee "/tmp/tgg-native-proof/$tag-launch.txt"
+            grep -q 'Status: ok' "/tmp/tgg-native-proof/$tag-launch.txt"
+            local matched=0
+            for i in {1..8}; do
+              sleep 2
+              adb shell uiautomator dump /sdcard/tgg-window.xml >/dev/null || true
+              adb shell cat /sdcard/tgg-window.xml > "/tmp/tgg-native-proof/$tag.xml" || true
+              if grep -iq "$label" "/tmp/tgg-native-proof/$tag.xml"; then matched=1; break; fi
+            done
+            adb exec-out screencap -p > "/tmp/tgg-native-proof/$tag.png"
+            [[ "$matched" == 1 ]] || { echo "WebView content not confirmed for $pkg"; return 1; }
+            echo "PASS native Android launch + WebView UI: $pkg"
+            adb shell am force-stop "$pkg"
+          }
+          test_one TGG-Sound-Studio-2027-debug.apk com.tgg.soundstudio 'SOUND STUDIO' studio
+          test_one TGG-Piano-2027-debug.apk com.tgg.piano 'GRAND KEYS' piano
+          test_one TGG-FX-Lab-2027-debug.apk com.tgg.fxlab 'FX LAB' fx
+          test_one TGG-CCTV-2027-debug.apk com.tgg.cctv 'CCTV 2027' cctv
+          adb logcat -d -s AndroidRuntime > /tmp/tgg-native-proof/android-runtime.log
+          if grep -q 'FATAL EXCEPTION' /tmp/tgg-native-proof/android-runtime.log; then cat /tmp/tgg-native-proof/android-runtime.log; exit 1; fi
+          echo 'PASS four exact APK installs and WebView UI launches on Android 15 x86_64 emulator'
+          adb emu kill
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TGG-Android-emulator-proof
+          path: /tmp/tgg-native-proof
+          retention-days: 1
+          if-no-files-found: warn
+  windows-launch:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with: {dotnet-version: '8.0.x'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: TGG-Windows-Desktop
+          run-id: '52194168174'
+          github-token: ${{ github.token }}
+          path: artifact
+      - name: Launch exact Windows package in each mode
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=(Resolve-Path 'artifact/TGG-Desktop-2027.exe').Path
+          dotnet --list-runtimes
+          $modes=@(@{arg='';title='TGG Sound Studio 2027'},@{arg='--piano';title='TGG Piano 2027'},@{arg='--fx';title='TGG FX Lab 2027'},@{arg='--cctv';title='TGG CCTV 2027'})
+          foreach($mode in $modes) {
+            $p=if($mode.arg){Start-Process -FilePath $exe -ArgumentList $mode.arg -PassThru}else{Start-Process -FilePath $exe -PassThru}
+            try {
+              $found=$false
+              for ($i=0;$i -lt 30;$i++){Start-Sleep -Seconds 1;$p.Refresh();if($p.HasExited){throw "Application exited: $($mode.title)"};if($p.MainWindowTitle -eq $mode.title){$found=$true;break}}
+              if(!$found){throw "Native UI title not confirmed: $($mode.title), actual '$($p.MainWindowTitle)'."}
+              if(!$p.Responding){throw "Window not responding: $($mode.title)"}
+              Write-Host "PASS native Windows WebView2 host: $($mode.title)"
+            } finally {if(!$p.HasExited){Stop-Process -Id $p.Id -Force}}
+          }
