@@ -1,0 +1,89 @@
+name: TGG OS Windows launcher
+on:
+  pull_request:
+    paths:
+      - 'native/windows-launcher/**'
+      - 'scripts/build-windows-launcher.mjs'
+      - 'scripts/test-windows-launcher.ps1'
+      - '.github/workflows/windows-launcher.yml'
+      - 'src/**'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: npm ci
+      - name: Closed launcher contract tests
+        working-directory: native/windows-launcher
+        run: go test -v ./...
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: 'off'
+      - run: npm run typecheck
+      - run: npm run windows:launcher
+      - name: Actual Windows EXE install, owned startup, loopback and uninstall smoke
+        shell: pwsh
+        run: ./scripts/test-windows-launcher.ps1 -Setup ./artifacts/windows-launcher/TGG-OS-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tgg-os-windows-launcher
+          path: |
+            artifacts/windows-launcher/TGG-OS-Setup.exe
+            artifacts/windows-launcher/SHA256SUMS
+            artifacts/windows-launcher/build-info.json
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - run: npm ci
+      - name: Closed launcher tests
+        working-directory: native/windows-launcher
+        run: go test -v ./...
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: 'off'
+      - run: node scripts/build-windows-launcher.mjs --linux-review
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install chromium
+      - name: Actual embedded OS browser entry
+        run: |
+          set -euo pipefail
+          ./artifacts/windows-launcher/tgg-os-native-review --serve > launcher-local.log 2>&1 &
+          launcher_pid=$!
+          npx vite preview --host 127.0.0.1 --port 3003 --strictPort > launcher-other.log 2>&1 &
+          other_pid=$!
+          trap 'kill "$launcher_pid" "$other_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3002/ | grep -F '<meta name="tgg-app" content="tgg-os">'
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3003/ >/dev/null
+          node scripts/accept-windows-workspace.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-launcher-browser-proof
+          path: |
+            windows-workspace-desktop.png
+            windows-workspace-mobile.png
+            launcher-local.log
+            launcher-other.log
