@@ -16,3 +16,14 @@
 .ww-kind { font-size:.68rem; font-weight:700; letter-spacing:.08em; color:#bab5a6; }
 .ww-status { color:#ffe6a9; font-size:.81rem; background:#353026; border:1px solid #7a6941; border-radius:.75rem; padding:.3rem .55rem; }
 .ww-code { display:block; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid #48483f; padding:.65rem; border-radius:.5rem; color:#e6e4d5; background:#0c0c0d; margin:.5rem 0; }
+
+.ww-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin-block:.7rem; }
+.ww-views button[aria-pressed="true"] { border-color:#d5bc68; background:#30281a; color:#ffe5a3; }
+.ww-projects { border:1px solid #806b35; }
+.ww-project-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:.75rem; }
+.ww-project-filters label { display:grid; gap:.35rem; }
+.ww-project-filters input,.ww-project-filters select { min-height:44px; min-width:0; width:100%; background:#17171c; color:#fff; border:1px solid #675b3f; border-radius:.5rem; padding:.45rem; font:inherit; }
+.ww-project-list { list-style:none; padding:0; display:grid; gap:.5rem; }
+.ww-project-list li { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.5rem; padding:.75rem; border:1px solid #48443b; border-radius:.5rem; overflow-wrap:anywhere; }
+.ww-project-list a { color:#ffe5a3; }
+.ww-project-list span { color:#b3b0ad; font-size:.82rem; }

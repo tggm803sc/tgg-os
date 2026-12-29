@@ -4,6 +4,7 @@ import { EventEmitter } from 'node:events';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseRoster } from '../src/production/operatorRegistry.ts';
 import { localWorkspace, parseReceipt, statusFor, tools } from '../src/windowsWorkspace/model.ts';
 import { checkWorkspace, identityMatches, nativePathIsAllowed, openNative, parseArgs, resolveExecutable } from '../scripts/windows-workspace.mjs';
 const now=new Date('2026-12-29T13:00:00.000Z');
@@ -80,4 +81,18 @@ test('Windows nominated lookup uses actual local file metadata without launching
     assert.equal(await resolveExecutable('unreal',exe,'win32'),null);
     assert.doesNotMatch(JSON.stringify(report),/tgg-workspace-check-/);
   }finally{await rm(folder,{recursive:true,force:true})}
+});
+
+test('shared project registry accepts metadata-only rows and rejects paths, credentials and unapproved owners',()=>{
+  const expected={repositories:[{name:'fixture-one',visibility:'private',branch:'main',url:'https://github.com/tggm803sc/fixture-one'},{name:'fixture-two',visibility:'public',branch:'review/test',url:'https://github.com/tggm803sc/fixture-two'}],privateReadiness:[]};
+  assert.deepEqual(parseRoster(expected),expected);
+  const row=expected.repositories[0];
+  for(const input of [
+    {...expected,path:'C:\\private'}, {...expected,repositories:[{...row,token:'secret'}]},
+    {...expected,repositories:[{...row,url:'https://github.com/other/fixture-one'}]},
+    {...expected,repositories:[{...row,url:'https://github.com/tggm803sc/fixture-one?token=abc'}]},
+    {...expected,repositories:[{...row,branch:'../private'}]},
+    {...expected,repositories:[row,{...row,name:'Fixture-One',url:'https://github.com/tggm803sc/Fixture-One'}]},
+    {...expected,privateReadiness:[{title:'fixture',gates:['https://github.com/tggm803sc/fixture-one?token=bad']}]},
+  ])assert.throws(()=>parseRoster(input));
 });

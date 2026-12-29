@@ -6,9 +6,10 @@ import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
 import PreviewBrowser from './PreviewBrowser';
 import PhoneSceneCheck from './PhoneSceneCheck';
+import { parseRoster, loadRoster, storageKey } from './operatorRegistry';
+import { localWorkspace } from '../windowsWorkspace/model';
 
 const root = 'https://github.com/tggm803sc/';
-const storageKey = 'tgg.hq.operator-registry.v1';
 type Evidence = {
   checkedAt: string;
   errors: string[];
@@ -26,31 +27,7 @@ type Evidence = {
     issues: { number: number; title: string; url: string; state: string; owner: string; body: string }[];
   }[];
 };
-type Roster = {
-  repositories: { name: string; visibility: string; branch: string; url: string }[];
-  privateReadiness: { title: string; gates: string[] }[];
-};
 const sections = ['Executive', 'Departments', 'Task queue', 'Release queue', 'GitHub evidence', 'Deployments', 'Registry'];
-
-function loadRoster(): Roster | null {
-  try {
-    const value = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
-    return value && parseRoster(value);
-  } catch { return null; }
-}
-
-function parseRoster(value: Roster): Roster {
-  const githubLink = (url: string) => typeof url === 'string' && url.startsWith(root);
-  if (!value || !Array.isArray(value.repositories) || !Array.isArray(value.privateReadiness)
-    || value.repositories.length > 100 || value.privateReadiness.length > 100
-    || value.repositories.some((entry) => !entry || typeof entry.name !== 'string'
-      || typeof entry.branch !== 'string' || typeof entry.visibility !== 'string' || !githubLink(entry.url))
-    || value.privateReadiness.some((entry) => !entry || typeof entry.title !== 'string'
-      || !Array.isArray(entry.gates) || entry.gates.some((url) => !githubLink(url)))) {
-    throw new Error('Invalid operator registry');
-  }
-  return value;
-}
 
 function IssueForm({ department, release }: { department: number; release: boolean }) {
   const [url, setUrl] = useState('');
@@ -93,7 +70,8 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
   const [evidence, setEvidence] = useState<Evidence>(baseline);
   const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState('');
-  const [roster, setRoster] = useState(loadRoster);
+  const local = localWorkspace(window.location.origin);
+  const [roster, setRoster] = useState(()=>loadRoster(local));
   const issues = evidence.activity.flatMap((repo) => repo.issues.map((issue) => ({ ...issue, repository: repo.repository, details: taskDetails(issue.body) })));
   const queue = issues.filter((issue) => issue.details);
   const pullId = (pull: Evidence['pulls'][number]) => pull.repository + '#' + pull.number;
@@ -127,8 +105,8 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
 
   async function importRoster(file: File) {
     try {
-      if (file.size > 100000) throw new Error();
-      const input = parseRoster(JSON.parse(await file.text()));
+      if (!local || file.size > 100000) throw new Error();
+      const input = parseRoster(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
       localStorage.setItem(storageKey, JSON.stringify(input));
       setRoster(input);
       setNotice('Operator registry saved on this device.');
@@ -243,12 +221,12 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
       <ul>{evidence.endpoints.map((item) => <li key={item.url}><a href={item.url}>{item.name}</a> · {item.status || 'Request unavailable'}</li>)}</ul>
     </section>}
     {view === 'Registry' && <section className="hub-panel"><h2>Repository registry</h2>
-      <p>{roster ? roster.repositories.length + ' operator records on this device.' : registry.repositories.length + ' public repositories. Import the operator registry to view the restricted inventory on this device.'}</p>
-      <label>Operator registry JSON<input type="file" accept=".json,application/json" onChange={(event) => {
+      <p>{roster ? roster.repositories.length + ' operator records on this device.' : registry.repositories.length + ' public repositories. ' + (local ? 'Import the approved metadata roster to view the restricted inventory on this device.' : 'Private catalog import is local-only; authenticated mobile access is not verified.')}</p>
+      {local && <label>Operator registry JSON<input type="file" accept=".json,application/json" onChange={(event) => {
         const file = event.currentTarget.files?.[0];
         if (file) void importRoster(file);
         event.currentTarget.value = '';
-      }} /></label>
+      }} /></label>}
       {roster && <button className="control-secondary" type="button" onClick={() => {
         try { localStorage.removeItem(storageKey); setRoster(null); setNotice('Operator registry removed from this device.'); }
         catch { setNotice('Browser storage is unavailable.'); }

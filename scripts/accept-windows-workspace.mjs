@@ -1,5 +1,6 @@
 // Real Chromium UI acceptance: synthetic reports only; never open local programs or actual game saves.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { checkWorkspace } from './windows-workspace.mjs';
 const browser=await chromium.launch({headless:true});
@@ -36,13 +37,50 @@ try{
   await page.getByRole('heading',{name:'One production desktop.'}).waitFor();
   assert.deepEqual(localRequests,[],'opening the workspace never probes or launches');
   assert.deepEqual(pageErrors,[]);
+  const fixture={repositories:[{name:'workspace-fixture-public',visibility:'public',branch:'main',url:'https://github.com/tggm803sc/workspace-fixture-public'},{name:'workspace-fixture-private',visibility:'private',branch:'main',url:'https://github.com/tggm803sc/workspace-fixture-private'}],privateReadiness:[]};
+  await page.getByRole('button',{name:'Studio catalog',exact:true}).click();
+  await page.getByLabel('Import approved operator registry').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  await page.getByText('Metadata preview loaded.',{exact:false}).waitFor();
+  assert.equal(await page.locator('.ww-project-list li').count(),2);
+  await page.getByRole('button',{name:'Save local catalog'}).click();
+  await page.getByText('Local catalog saved',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'Open TGG Hub ↗'}).click();
+  await page.getByRole('button',{name:'Production Headquarters'}).click();
+  await page.getByRole('button',{name:'Registry',exact:true}).click();
+  await page.getByText('2 operator records on this device.',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'workspace-fixture-private',exact:true}).count(),1);
+  await page.getByRole('button',{name:'← TGG Hub'}).click();
+  await page.getByRole('button',{name:/TGG Windows Workspace/}).click();
+  await page.getByRole('button',{name:'Studio catalog',exact:true}).click();
+  await page.getByRole('button',{name:'Remove saved catalog copy'}).click();
+  await page.getByText('Local metadata copy removed',{exact:false}).waitFor();
+  if(process.env.TGG_OPERATOR_CATALOG_TEST_FILE){
+    // Local owner-only test: report only total counts. Do not capture a private roster screenshot or names.
+    const input=await readFile(process.env.TGG_OPERATOR_CATALOG_TEST_FILE);
+    const expected=Number(process.env.TGG_OPERATOR_CATALOG_EXPECTED_COUNT);
+    assert.ok(Number.isInteger(expected)&&expected>0);
+    await page.getByLabel('Import approved operator registry').setInputFiles({name:'operator-review.json',mimeType:'application/json',buffer:input});
+    await page.getByText('Metadata preview loaded.',{exact:false}).waitFor();
+    assert.equal(await page.locator('.ww-project-list li').count(),expected);
+    await page.getByRole('button',{name:'Discard preview'}).click();
+    console.log('PASS: private operator catalog accepted '+expected+' entries; not saved or captured.');
+  }
   const narrow=await browser.newPage({viewport:{width:390,height:844}});
   await narrow.goto('http://127.0.0.1:3003/#windows');
+  await narrow.getByText('Phone / remote catalog: public entries only.',{exact:false}).waitFor();
+  assert.equal(await narrow.getByRole('link',{name:/workspace-fixture-private/}).count(),0);
+  assert.ok(await narrow.locator('.ww-project-list li').count()>0);
+  // Even preexisting private operator storage on a remote browser origin should be ignored.
+  await narrow.evaluate(data=>localStorage.setItem('tgg.hq.operator-registry.v1',JSON.stringify(data)),fixture);
+  await narrow.reload();
+  await narrow.getByText('Phone / remote catalog: public entries only.',{exact:false}).waitFor();
+  assert.equal(await narrow.getByRole('link',{name:/workspace-fixture-private/}).count(),0);
+  await narrow.screenshot({path:'windows-workspace-mobile.png'});
+  await narrow.getByRole('button',{name:'Tools',exact:true}).click();
   await narrow.getByText('Catalog only · public or remote browser',{exact:true}).waitFor();
   assert.equal(await narrow.locator('input[type=file]').count(),0);
   assert.equal(await narrow.locator('.ww-tool a[href^="http://127.0.0.1"]').count(),0);
   assert.equal(await narrow.locator('.ww-tool').count(),6);
   assert.equal(await narrow.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await narrow.screenshot({path:'windows-workspace-mobile.png'});
-  console.log('PASS: local route, six tool cards, strict report import and clear, unchanged TGG OS / Hub navigation, no automatic local requests, nonlocal disabled, mobile layout.');
+  console.log('PASS: local route, six tool cards, strict report import and clear, unchanged TGG OS / Hub navigation, no automatic local requests, shared metadata-only HQ registry, public catalog ignores private storage, nonlocal launch disabled, mobile layout.');
 }finally{await browser.close()}

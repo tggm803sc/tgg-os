@@ -5,6 +5,9 @@ on:
       - 'src/components/WindowsWorkspace.tsx'
       - 'src/components/windowsWorkspace.css'
       - 'src/windowsWorkspace/**'
+      - 'src/production/operatorRegistry.ts'
+      - 'src/production/ProductionHQ.tsx'
+      - 'src/components/WorkspaceProjects.tsx'
       - 'src/App.tsx'
       - 'src/components/Hub.tsx'
       - 'src/components/Os.tsx'
@@ -40,9 +43,9 @@ jobs:
       - name: Private workspace navigation and untrusted origin boundary
         run: |
           set -euo pipefail
-          npx vite preview --host 127.0.0.1 --port 3002 --strictPort > workspace-local.log 2>&1 &
+          npx vite preview --host 127.0.0.1 --port 3002 --strictPort --bypass-lock > workspace-local.log 2>&1 &
           local_pid=$!
-          npx vite preview --host 127.0.0.1 --port 3003 --strictPort > workspace-other.log 2>&1 &
+          npx vite preview --host 127.0.0.1 --port 3003 --strictPort --bypass-lock > workspace-other.log 2>&1 &
           other_pid=$!
           trap 'kill "$local_pid" "$other_pid" || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3002/ >/dev/null

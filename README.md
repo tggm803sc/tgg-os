@@ -23,7 +23,7 @@ CI runs `npm ci`, `npm run typecheck` and `npm run build` on every push.
 
 Open Hub → Production Headquarters, or append `#production` to the OS entry URL.
 The public registry and audit are versioned in Git. The operator registry can be imported
-per device to show private repository names and private evidence links. It does not upload
+on the local-only Windows Workspace origin to show private repository names and private evidence links. It does not upload
 the file or grant access to those repositories.
 
 Task and release-review records are GitHub issues, shared with the team's existing tools.
@@ -85,3 +85,14 @@ Supported native IDs are `astro` (`TGGLocalAI.exe`), `blender` (`blender.exe`) a
 **Connection boundary:** TGG Connect remains the one authorization, task and artifact bridge. Actual local Astro model use, phone access, Windows application control, project adapters and physical-device verification are separate milestones. This preview does not run arbitrary commands from a browser, change project saves, install apps, start services automatically, or grant AI access to native programs. No live deployment/installation is performed by the draft.
 
 Generated status reports are local-only; do not commit them.
+
+
+### Same Studio catalog on desktop and phone
+
+Choose **Studio catalog** in the Windows Workspace (or **Registry** in existing Headquarters). Both views share the existing operator registry key, on the local-only OS origin. Import a metadata-only JSON file prepared from the approved GitHub account; no file copying, filesystem paths, account credentials, code or private inventory is included in this public repo. The Workspace previews the entries before you explicitly choose **Save local catalog**.
+
+```json
+{"repositories":[{"name":"example-repository","visibility":"private","branch":"main","url":"https://github.com/tggm803sc/example-repository"}],"privateReadiness":[]}
+```
+
+The example is fictional; real links remain subject to GitHub's account permissions. Names are unique (case-insensitive), branches validated and links restricted to the known repository owner. The public/mobile view only renders the approved public registry and existing public app links; it ignores private local storage, cannot import private metadata and never requests Windows loopback services. The proposed TGG Phone shortcut targets this same route once this OS change is published. Secure authenticated phone-to-Connect / SkyDrive access is a later device gate, not a feature claimed complete by the responsive screen.
