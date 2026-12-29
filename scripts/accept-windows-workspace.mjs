@@ -54,6 +54,28 @@ try{
   await page.getByRole('button',{name:'Studio catalog',exact:true}).click();
   await page.getByRole('button',{name:'Remove saved catalog copy'}).click();
   await page.getByText('Local metadata copy removed',{exact:false}).waitFor();
+  // Imported app/archive metadata is independent of the GitHub operator roster.
+  const appFixture={schema:'tgg.local-app-library.v1',generatedAt:new Date().toISOString(),records:Array.from({length:1358},(_,i)=>({id:'archive-'+i,kind:'archive',title:'Synthetic archive '+i,version:'1',readiness:'unverified',summary:'Metadata only',localAppId:null}))};
+  appFixture.records[0]={id:'play-fixture',kind:'app',title:'Synthetic Play Desk',version:'1',readiness:'verified',summary:'Synthetic verified record',localAppId:'studio-play-desk'};
+  appFixture.records[1]={id:'video-fixture',kind:'app',title:'Synthetic Video Studio',version:'1',readiness:'verified',summary:'Synthetic verified record',localAppId:'video-studio'};
+  await page.getByRole('button',{name:'Apps & archives'}).click();
+  const importApps=async value=>page.getByLabel('Import local app and archive catalog').setInputFiles({name:'app-fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});
+  await importApps({...appFixture,records:[{...appFixture.records[0],path:'C:/private'}]});
+  await page.getByText('Catalog rejected:',{exact:false}).waitFor();
+  await importApps(appFixture);await page.getByText('1358 imported metadata records',{exact:false}).waitFor();
+  assert.equal(await page.locator('.ww-app-row').count(),25);
+  assert.equal(await page.getByRole('link',{name:'Open verified local Video Studio ↗'}).count(),0);
+  await page.getByRole('button',{name:'Next',exact:true}).click();await page.getByText('26–50 of 1358 matching records',{exact:true}).waitFor();
+  await page.getByLabel('Search local apps and archive').fill('Synthetic Play Desk');
+  assert.equal(await page.locator('.ww-app-row').count(),1);
+  assert.match(await page.locator('.ww-app-row').innerText(),/Start Menu shortcut/);
+  await page.getByRole('button',{name:'Save local app catalog'}).click();
+  await page.reload();await page.getByRole('button',{name:'Apps & archives'}).click();
+  await page.getByText('1358 imported metadata records',{exact:false}).waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('tgg.hq.operator-registry.v1')),null);
+  await page.getByRole('button',{name:'Remove saved app catalog copy'}).click();
+  await page.getByText('Metadata copy removed;', {exact:false}).waitFor();
+
   if(process.env.TGG_OPERATOR_CATALOG_TEST_FILE){
     // Local owner-only test: report only total counts. Do not capture a private roster screenshot or names.
     const input=await readFile(process.env.TGG_OPERATOR_CATALOG_TEST_FILE);
@@ -69,12 +91,14 @@ try{
   await narrow.goto('http://127.0.0.1:3003/#windows');
   await narrow.getByText('Phone / remote catalog: public entries only.',{exact:false}).waitFor();
   assert.equal(await narrow.getByRole('link',{name:/workspace-fixture-private/}).count(),0);
+  assert.equal(await narrow.getByRole('button',{name:'Apps & archives'}).count(),0);
   assert.ok(await narrow.locator('.ww-project-list li').count()>0);
   // Even preexisting private operator storage on a remote browser origin should be ignored.
   await narrow.evaluate(data=>localStorage.setItem('tgg.hq.operator-registry.v1',JSON.stringify(data)),fixture);
   await narrow.reload();
   await narrow.getByText('Phone / remote catalog: public entries only.',{exact:false}).waitFor();
   assert.equal(await narrow.getByRole('link',{name:/workspace-fixture-private/}).count(),0);
+  assert.equal(await narrow.getByRole('button',{name:'Apps & archives'}).count(),0);
   await narrow.screenshot({path:'windows-workspace-mobile.png'});
   await narrow.getByRole('button',{name:'Tools',exact:true}).click();
   await narrow.getByText('Catalog only · public or remote browser',{exact:true}).waitFor();

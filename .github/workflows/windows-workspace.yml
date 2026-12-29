@@ -8,6 +8,7 @@ on:
       - 'src/production/operatorRegistry.ts'
       - 'src/production/ProductionHQ.tsx'
       - 'src/components/WorkspaceProjects.tsx'
+      - 'src/components/WorkspaceLibrary.tsx'
       - 'src/App.tsx'
       - 'src/components/Hub.tsx'
       - 'src/components/Os.tsx'
@@ -15,6 +16,7 @@ on:
       - 'scripts/windows-workspace.mjs'
       - 'scripts/accept-windows-workspace.mjs'
       - 'test/windows-workspace.test.mjs'
+      - 'test/local-app-library.test.mjs'
       - '.github/workflows/windows-workspace.yml'
 permissions:
   contents: read
@@ -26,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node --test test/windows-workspace.test.mjs
+      - run: node --test test/windows-workspace.test.mjs test/local-app-library.test.mjs
   browser:
     runs-on: ubuntu-24.04
     steps:

@@ -146,3 +146,25 @@ The launcher validates and canonicalizes the metadata-only operator registry, st
 ### Manual local service readiness
 
 The embedded Windows launcher adds **Refresh local service status** to the existing Tools view. It checks only fixed loopback identity boundaries, after an explicit click: Connect health (10050), opt-in SkyDrive shell (10052), and the existing local Work Desk authentication denial (42072). It never reads Work Desk HTML (which contains a per-launch capability), sends a token, queries Ollama models, probes arbitrary URLs, starts services or grants access. A recognized authentication boundary or shell is not proof of authentication, a file unlock, local inference or AI control. Results are in-memory, expire in five minutes and are unavailable on public/remote origins. Existing manual Windows report import remains supported and the private project catalog is unchanged. Open local Work Desk opens its existing fixed browser route; the service may have stopped after its existing idle limit. No service starts automatically. Use the existing application launcher if necessary.
+
+### Local apps and archive catalog (private Windows review)
+
+The Windows Workspace now includes a separate **Apps & archives** tab. Import a
+local operator-approved metadata-only JSON file, inspect its count and rows,
+then explicitly save to the local browser. The existing GitHub repository
+roster and actual project/archive files are unchanged. The closed
+`tgg.local-app-library.v1` schema supports up to 1,600 records and 1 MiB;
+search, filter, and 25-row pages keep large catalogs readable. Archive and
+project records cannot launch anything; imported readiness is historical
+operator metadata, not proof that the program is presently running.
+No URLs, executable paths, commands, raw private Library IDs, or credentials
+are accepted. A public or remote workspace does not read the local copy.
+
+Two fixed app IDs are recognized only for unique verified app rows:
+`studio-play-desk` gives the owner the exact existing Windows Start Menu
+shortcut name (no executable/path is run), and `video-studio` gives the fixed
+127.0.0.1:42173 link only after the existing native launcher's explicit manual
+health probe confirms the expected app and mode. An older launcher has no
+Video Studio result, so the button stays held. No automatic service starts,
+new bridge, arbitrary native execution, credentials, network exposure, or
+actions on real project files are introduced.
