@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { parseNativeCatalogHash, completeNativeCatalogHandoff, type NativeCatalogReceipt } from '../windowsWorkspace/nativeCatalogHandoff';
 import { localWorkspace, parseReceipt, statusFor, tools, type Receipt } from '../windowsWorkspace/model';
 import './windowsWorkspace.css';
 import WorkspaceProjects from './WorkspaceProjects';
@@ -6,6 +7,47 @@ import WorkspaceProjects from './WorkspaceProjects';
 export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:()=>void}) {
   const local = localWorkspace(window.location.origin);
   const [view,setView]=useState<'tools'|'projects'>(local?'tools':'projects');
+  const handoffWork=useRef<Promise<NativeCatalogReceipt>|null>(null);
+  const [nativeNotice,setNativeNotice]=useState('');
+  const [projectRevision,setProjectRevision]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    function showResult(work:Promise<NativeCatalogReceipt>){
+      void work.then(result=>{
+        if(!active||handoffWork.current!==work)return;
+        const messages={
+          saved:'Native catalog imported: '+result.count+' repository records saved locally.',
+          unchanged:'Native catalog already matches these '+result.count+' records. No changes.',
+          held:'Existing catalog differs; it was left unchanged. Use the catalog file picker and explicit Save to replace.',
+          rejected:'Native catalog could not be validated or saved; nothing imported.',
+          failed:'Native catalog handoff unavailable; nothing imported.',
+        };
+        setNativeNotice(messages[result.status]+(result.acknowledged?'':' Launcher acknowledgement unavailable.'));
+        setProjectRevision(n=>n+1);
+        setView('projects');
+      });
+    }
+    function consume(){
+      const hash=window.location.hash;
+      if(!hash.startsWith('#windows?')){
+        // Strict Mode may reattach the effect while the one-use request is
+        // still running. Reuse its promise rather than consuming twice.
+        if(handoffWork.current)showResult(handoffWork.current);
+        return;
+      }
+      const token=parseNativeCatalogHash(hash,window.location.origin);
+      window.history.replaceState(null,'',window.location.pathname+window.location.search+'#windows');
+      if(!token){setNativeNotice('Native catalog handoff refused.');return;}
+      const work=completeNativeCatalogHandoff(token,window.location.origin);
+      handoffWork.current=work;
+      showResult(work);
+    }
+    consume();
+    // The default browser may reuse an existing tab; hash-only navigation
+    // must process a fresh capability without a full page reload.
+    window.addEventListener('hashchange',consume);
+    return ()=>{active=false;window.removeEventListener('hashchange',consume);};
+  },[]);
   const [receipt,setReceipt] = useState<Receipt|null>(null);
   const [notice,setNotice] = useState('');
   const [now,setNow] = useState(Date.now);
@@ -47,7 +89,8 @@ export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:
       <button type="button" className="control-secondary" aria-pressed={view==='tools'} onClick={()=>setView('tools')}>Tools</button>
       <button type="button" className="control-secondary" aria-pressed={view==='projects'} onClick={()=>setView('projects')}>Studio catalog</button>
     </nav>
-    {view==='projects' ? <WorkspaceProjects local={local} /> : <>
+    {nativeNotice&&<p role="status" className="ww-label">{nativeNotice}</p>}
+    {view==='projects' ? <WorkspaceProjects key={projectRevision} local={local} /> : <>
     <div className="ww-grid" aria-label="Windows workspace tools">
       {tools.map(tool=><article className="ww-tool" key={tool.id}>
         <span className="ww-kind">{tool.kind==='native'?'WINDOWS APPLICATION':tool.kind==='web'?'WEB WORKSPACE':'PRIVATE LOOPBACK'}</span>

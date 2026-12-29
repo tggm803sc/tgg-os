@@ -131,3 +131,14 @@ Open **TGG OS Startup Settings** from the Start Menu to explicitly enable, disab
 Uninstall removes only the hash-verified launcher and its owned Start Menu/startup shortcuts. It keeps unrelated files (even files in the launcher directory), project repositories, game saves, SkyDrive storage and browser data. A changed or unrelated executable/link is refused rather than overwritten. Close/retry if Windows still has the installed EXE locked. The original setup detects an installed launcher and allows opening it or explicitly uninstalling it before an upgrade.
 
 For development, `npm ci` plus a locally installed Go 1.24+ compiler and `npm run windows:launcher` creates `artifacts/windows-launcher/TGG-OS-Setup.exe`, `SHA256SUMS`, and an exact source build receipt. It embeds the tracked Vite output with local system-font fallback and no new network server except its loopback static preview. The Windows CI smoke exercises real per-user install and shortcut creation/removal in a disposable runner; it is not a physical PC installation or actual login/desktop control result. The owner must install/review on The-Studio separately.
+
+
+### Optional hand-off of an explicitly selected GitHub metadata catalog
+
+Use the reviewed native launcher with a catalog JSON you explicitly selected on this development machine. This reads only that one local regular JSON file, not a filesystem or browser profile, and never contacts GitHub or uploads files:
+
+```powershell
+.\TGG-OS-Setup.exe --import-catalog "$env:USERPROFILE\Downloads\TGG_Private_Project_Catalog.json"
+```
+
+The launcher validates and canonicalizes the metadata-only operator registry, starts/reuses the recognized OS, and opens a one-use temporary loopback handoff. It carries only a random short-lived token in the browser fragment, **not** repository metadata or paths. The local OS at port 3002 clears the fragment, validates again with the existing operator registry schema, and saves only if its local roster is empty. An identical roster is unchanged. A different or malformed existing roster is held untouched; review/replace through the existing catalog picker and explicit Save, rather than silently overwriting. The handoff returns only status/count, expires in 60 seconds, accepts only the exact local OS origin, has no persistent service or filesystem API, and never sends credentials. An older already-running OS that does not yet support the handoff is left running; timeout indicates no confirmed import. No phone or remote origin can import via this local handoff.
