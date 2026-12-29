@@ -40,12 +40,14 @@ func bundleFS() (fs.FS,error) {
 }
 
 func previewHandler(content fs.FS) http.Handler {
+ statusHandler:=serviceStatusHandler(checkService)
  return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
   w.Header().Set("X-Content-Type-Options","nosniff")
   w.Header().Set("Referrer-Policy","no-referrer")
   w.Header().Set("X-Frame-Options","DENY")
   w.Header().Set("Cache-Control","no-store")
   if r.Host!="127.0.0.1:3002" && r.Host!="localhost:3002" {http.Error(w,"local workspace only",http.StatusForbidden);return}
+  if r.URL.Path==serviceStatusPath {statusHandler(w,r);return}
   if r.Method!=http.MethodGet&&r.Method!=http.MethodHead{w.Header().Set("Allow","GET, HEAD");http.Error(w,"static preview only",http.StatusMethodNotAllowed);return}
   name:=strings.TrimPrefix(r.URL.Path,"/")
   if name==""{name="index.html"}
