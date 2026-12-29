@@ -85,10 +85,10 @@ func TestUnknownInstallPreserved(t *testing.T){
  b,_:=os.ReadFile(unrelated);if string(b)!="unrelated"{t.Fatal("unowned file changed")}
 }
 func TestClosedCommandGrammar(t *testing.T){
- for _,args:=range [][]string{{},{"--install","--startup","on"},{"--install","--startup","off"},{"--open"},{"--status"},{"--disable-startup"},{"--uninstall"},{"--prepare"},{"--serve"},{"--stop"}}{
+ for _,args:=range [][]string{{},{"--install","--startup","on"},{"--install","--startup","off"},{"--import-catalog","C:\\fixture.json"},{"--open"},{"--status"},{"--disable-startup"},{"--uninstall"},{"--prepare"},{"--serve"},{"--stop"}}{
   if _,_,err:=parseAction(args);err!=nil{t.Fatal(args,err)}
  }
- for _,args:=range [][]string{{"--install"},{"--install","--startup","maybe"},{"--open","http://evil"},{"--startup","--install"},{"--shell","cmd.exe"},{"--uninstall","C:\\Users"}}{
+ for _,args:=range [][]string{{"--install"},{"--install","--startup","maybe"},{"--open","http://evil"},{"--startup","--install"},{"--shell","cmd.exe"},{"--import-catalog"},{"--import-catalog","file.json","--replace"},{"--uninstall","C:\\Users"}}{
   if _,_,err:=parseAction(args);err==nil{t.Fatal("unexpected action",args)}
  }
 }

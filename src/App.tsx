@@ -58,6 +58,14 @@ export default function App() {
   openThreadRef.current = threadId;
 
   useEffect(() => {
+    const showHandoff = () => {
+      if (window.location.hash.startsWith('#windows?')) setScreen('windows');
+    };
+    window.addEventListener('hashchange', showHandoff);
+    return () => window.removeEventListener('hashchange', showHandoff);
+  }, []);
+
+  useEffect(() => {
     saveShell({ screen, tab });
     if ((screen !== "production" && window.location.hash === "#production") || (screen !== "windows" && window.location.hash === "#windows")) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);

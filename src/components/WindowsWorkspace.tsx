@@ -7,31 +7,46 @@ import WorkspaceProjects from './WorkspaceProjects';
 export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:()=>void}) {
   const local = localWorkspace(window.location.origin);
   const [view,setView]=useState<'tools'|'projects'>(local?'tools':'projects');
-  const initialHash=useRef(window.location.hash);
   const handoffWork=useRef<Promise<NativeCatalogReceipt>|null>(null);
   const [nativeNotice,setNativeNotice]=useState('');
   const [projectRevision,setProjectRevision]=useState(0);
   useEffect(()=>{
-    if(!initialHash.current.startsWith('#windows?'))return;
-    const token=parseNativeCatalogHash(initialHash.current,window.location.origin);
-    if(window.location.hash===initialHash.current)window.history.replaceState(null,'',window.location.pathname+window.location.search+'#windows');
-    if(!token){setNativeNotice('Native catalog handoff refused.');return;}
-    if(!handoffWork.current)handoffWork.current=completeNativeCatalogHandoff(token,window.location.origin);
     let active=true;
-    void handoffWork.current.then(result=>{
-      if(!active)return;
-      const messages={
-        saved:'Native catalog imported: '+result.count+' repository records saved locally.',
-        unchanged:'Native catalog already matches these '+result.count+' records. No changes.',
-        held:'Existing catalog differs; it was left unchanged. Use the catalog file picker and explicit Save to replace.',
-        rejected:'Native catalog rejected by the metadata validator; nothing imported.',
-        failed:'Native catalog handoff unavailable; nothing imported.',
-      };
-      setNativeNotice(messages[result.status]+(result.acknowledged?'':' Launcher acknowledgement unavailable.'));
-      setProjectRevision(n=>n+1);
-      setView('projects');
-    });
-    return ()=>{active=false};
+    function showResult(work:Promise<NativeCatalogReceipt>){
+      void work.then(result=>{
+        if(!active||handoffWork.current!==work)return;
+        const messages={
+          saved:'Native catalog imported: '+result.count+' repository records saved locally.',
+          unchanged:'Native catalog already matches these '+result.count+' records. No changes.',
+          held:'Existing catalog differs; it was left unchanged. Use the catalog file picker and explicit Save to replace.',
+          rejected:'Native catalog could not be validated or saved; nothing imported.',
+          failed:'Native catalog handoff unavailable; nothing imported.',
+        };
+        setNativeNotice(messages[result.status]+(result.acknowledged?'':' Launcher acknowledgement unavailable.'));
+        setProjectRevision(n=>n+1);
+        setView('projects');
+      });
+    }
+    function consume(){
+      const hash=window.location.hash;
+      if(!hash.startsWith('#windows?')){
+        // Strict Mode may reattach the effect while the one-use request is
+        // still running. Reuse its promise rather than consuming twice.
+        if(handoffWork.current)showResult(handoffWork.current);
+        return;
+      }
+      const token=parseNativeCatalogHash(hash,window.location.origin);
+      window.history.replaceState(null,'',window.location.pathname+window.location.search+'#windows');
+      if(!token){setNativeNotice('Native catalog handoff refused.');return;}
+      const work=completeNativeCatalogHandoff(token,window.location.origin);
+      handoffWork.current=work;
+      showResult(work);
+    }
+    consume();
+    // The default browser may reuse an existing tab; hash-only navigation
+    // must process a fresh capability without a full page reload.
+    window.addEventListener('hashchange',consume);
+    return ()=>{active=false;window.removeEventListener('hashchange',consume);};
   },[]);
   const [receipt,setReceipt] = useState<Receipt|null>(null);
   const [notice,setNotice] = useState('');

@@ -70,13 +70,14 @@ func TestBrowserNativeCatalog(t *testing.T){
   if e!=nil||len(first.Repositories)!=expected{t.Fatal("owner-only count mismatch")}
  }
  a,err:=beginHandoff(first,catalogTTL);if err!=nil{t.Fatal(err)};defer a.close()
+ same,err:=beginHandoff(first,catalogTTL);if err!=nil{t.Fatal(err)};defer same.close()
  b,err:=beginHandoff(second,catalogTTL);if err!=nil{t.Fatal(err)};defer b.close()
  cmd:=exec.Command("node","scripts/accept-native-catalog-handoff.mjs")
  cmd.Dir=filepath.Join("..","..")
- cmd.Env=append(os.Environ(),"TGG_HANDOFF_FIRST_URL="+a.url,"TGG_HANDOFF_SECOND_URL="+b.url,"TGG_HANDOFF_EXPECTED_COUNT="+strconv.Itoa(len(first.Repositories)))
+ cmd.Env=append(os.Environ(),"TGG_HANDOFF_FIRST_URL="+a.url,"TGG_HANDOFF_SAME_URL="+same.url,"TGG_HANDOFF_SECOND_URL="+b.url,"TGG_HANDOFF_EXPECTED_COUNT="+strconv.Itoa(len(first.Repositories)))
  cmd.Stdout=os.Stdout;cmd.Stderr=os.Stderr
  if err=cmd.Run();err!=nil{t.Fatal("native browser handoff interaction failed")}
- for _,item:=range []struct{h catalogHandoff;want string}{{a,"saved"},{b,"held"}}{
+ for _,item:=range []struct{h catalogHandoff;want string}{{a,"saved"},{same,"unchanged"},{b,"held"}}{
   select{case status:=<-item.h.done:if status!=item.want{t.Fatal("unexpected native receipt")}
   case <-time.After(3*time.Second):t.Fatal("browser did not acknowledge")}
  }
