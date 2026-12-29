@@ -3,6 +3,7 @@ import { parseNativeCatalogHash, completeNativeCatalogHandoff, type NativeCatalo
 import { localWorkspace, parseReceipt, statusFor, tools, type Receipt } from '../windowsWorkspace/model';
 import './windowsWorkspace.css';
 import WorkspaceProjects from './WorkspaceProjects';
+import {astroWorkDeskUrl,liveServiceLabel,parseServiceReport,refreshLocalServices,type ServiceReport} from '../windowsWorkspace/liveServices';
 
 export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:()=>void}) {
   const local = localWorkspace(window.location.origin);
@@ -48,14 +49,23 @@ export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:
     window.addEventListener('hashchange',consume);
     return ()=>{active=false;window.removeEventListener('hashchange',consume);};
   },[]);
+  const [liveReport,setLiveReport]=useState<ServiceReport|null>(null);
+  const [liveNotice,setLiveNotice]=useState('');
+  const [checkingLive,setCheckingLive]=useState(false);
+  async function refresh(){
+    setCheckingLive(true);setLiveReport(null);setLiveNotice('Checking fixed local service boundaries…');
+    try{const result=await refreshLocalServices(window.location.origin);setNow(Date.now());setLiveReport(result);setLiveNotice('Local snapshot received. No private services were started or unlocked.');}
+    catch{setLiveNotice('Live status unavailable. This launcher may be older; use the operator report below.');}
+    finally{setCheckingLive(false);}
+  }
   const [receipt,setReceipt] = useState<Receipt|null>(null);
   const [notice,setNotice] = useState('');
   const [now,setNow] = useState(Date.now);
   useEffect(()=>{
-    if (!receipt) return;
+    if (!receipt && !liveReport) return;
     const timer = window.setInterval(()=>setNow(Date.now()),1000);
     return ()=>window.clearInterval(timer);
-  },[receipt]);
+  },[receipt,liveReport]);
 
   async function importReport(file: File | undefined) {
     // In-memory, explicit local import; never persist machine status in browser storage.
@@ -95,12 +105,13 @@ export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:
       {tools.map(tool=><article className="ww-tool" key={tool.id}>
         <span className="ww-kind">{tool.kind==='native'?'WINDOWS APPLICATION':tool.kind==='web'?'WEB WORKSPACE':'PRIVATE LOOPBACK'}</span>
         <h2>{tool.name}</h2>
-        <span className="ww-status">{statusFor(tool,receipt,now)}</span>
+        <span className="ww-status">{liveServiceLabel(tool.id,liveReport,now) ?? statusFor(tool,receipt,now)}</span>
         <p>{tool.detail}</p>
         {tool.kind==='web' && <a className="control-secondary" href={tool.url} target="_blank" rel="noopener noreferrer">Open existing workspace ↗</a>}
         {tool.kind==='loopback' && (local
           ? <a className="control-secondary" href={tool.url} target="_blank" rel="noopener noreferrer">Open local {tool.id === 'connect' ? 'console' : 'app'} ↗</a>
           : <p className="ww-label">Local launch unavailable on this origin.</p>)}
+        {tool.id==='astro' && local && <a className="control-secondary" href={astroWorkDeskUrl} target="_blank" rel="noopener noreferrer">Open local Work Desk ↗</a>}
         {tool.kind==='native' && local && <details>
           <summary>Open from local Windows terminal</summary>
           <p>Choose the trusted installed {tool.executable} yourself. This opens only that program and passes no workspace, project or command arguments.</p>
@@ -113,7 +124,11 @@ export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:
       <span className="control-eyebrow">CONNECTION BOUNDARY</span>
       <h2 id="ww-bridge">TGG Connect is the bridge</h2>
       <p>Task approvals, adapter scopes and artifact transfer stay in the existing TGG Connect console. Opening an application does not authorize AI to operate it. Desktop control and local model integration are not verified by this workspace.</p>
-      {local ? <><p className="ww-label">Local workspace · operator-only file import</p>
+      {local ? <><p className="ww-label">Local service availability · manual check</p>
+        <button type="button" className="control-secondary" disabled={checkingLive} onClick={()=>void refresh()}>Refresh local service status</button>
+        <p role="status">{liveNotice || 'Local services have not been checked.'}{liveReport&&!parseServiceReport(liveReport,now)?' Snapshot expired; refresh to check again.':''}</p>
+        {liveReport && <p>Service check: {new Date(liveReport.checkedAt).toLocaleTimeString()} · expires in five minutes. This does not establish model readiness or action authority.</p>}
+        <p className="ww-label">Local workspace · operator-only file import</p>
         <p>From this repository in a local terminal, select your installed executables if desired. No scan of projects, no credentials in reports.</p>
         <code className="ww-code">node scripts/windows-workspace.mjs check &gt; windows-status.json</code>
         <label className="ww-upload">Load status report

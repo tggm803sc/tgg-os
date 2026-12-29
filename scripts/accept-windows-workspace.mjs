@@ -13,7 +13,7 @@ try{
   await page.getByRole('heading',{name:'One production desktop.'}).waitFor();
   assert.equal(await page.locator('.ww-tool').count(),6);
   const links=await page.locator('.ww-tool a').evaluateAll(a=>a.map(n=>n.getAttribute('href')));
-  assert.deepEqual(links,['http://127.0.0.1:10050/console','http://127.0.0.1:10052/skydrive/','https://tggm803sc.github.io/tggm/world/game-studio/index.html']);
+  assert.deepEqual(links,['http://127.0.0.1:10050/console','http://127.0.0.1:10052/skydrive/','http://127.0.0.1:42072/?open=work-desk','https://tggm803sc.github.io/tggm/world/game-studio/index.html']);
   const report=await checkWorkspace({platform:'other',request:async url=>({status:200,body:url.endsWith('/health')?JSON.stringify({ok:true,service:'tgg-connect',owner:'TGG',auth_required:true}):'<title>TGG SkyDrive</title><meta name="tgg-app" content="skydrive">'})});
   await page.getByLabel('Load status report').setInputFiles({name:'windows-status.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
   await page.getByText('Local snapshot accepted.',{exact:false}).waitFor();
