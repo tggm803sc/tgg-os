@@ -1,10 +1,10 @@
 export const localLibraryKey='tgg.windows.local-app-library.v1';
 export const LOCAL_LIBRARY_MAX_BYTES=1024*1024;
 export const LOCAL_LIBRARY_MAX_RECORDS=1600;
-export type LocalAppId='studio-play-desk'|'video-studio';
+export type LocalAppId='studio-play-desk'|'video-studio'|'native-chatgpt';
 export type LibraryRow={id:string;kind:'app'|'project'|'archive';title:string;version:string;readiness:'verified'|'staged'|'unverified'|'blocked';summary:string;localAppId:LocalAppId|null};
 export type LocalLibrary={schema:'tgg.local-app-library.v1';generatedAt:string;records:LibraryRow[]};
-const ids=new Set(['studio-play-desk','video-studio']),kinds=new Set(['app','project','archive']),states=new Set(['verified','staged','unverified','blocked']);
+const ids=new Set(['studio-play-desk','video-studio','native-chatgpt']),kinds=new Set(['app','project','archive']),states=new Set(['verified','staged','unverified','blocked']);
 function exact(value:unknown,keys:string[]):value is Record<string,unknown>{
  return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(value,k));
 }
@@ -40,3 +40,5 @@ export function libraryFilter(rows:LibraryRow[],query:string,kind:string,readine
  return rows.filter(r=>(kind==='all'||r.kind===kind)&&(readiness==='all'||r.readiness===readiness)&&[r.title,r.version,r.summary].some(v=>v.toLowerCase().includes(q)));
 }
 export const videoStudioUrl='http://127.0.0.1:42173/';
+
+export const nativeChatgptUrl='http://127.0.0.1:8767/';

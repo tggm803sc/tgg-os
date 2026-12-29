@@ -1,14 +1,14 @@
 import {localWorkspace} from './model';
-export const serviceIds=['connect','skydrive','astro','video-studio'] as const;
+export const serviceIds=['connect','skydrive','astro','video-studio','native-chatgpt'] as const;
 type ServiceId=typeof serviceIds[number];
 type Status='auth-boundary'|'app-shell'|'unavailable';
 export type ServiceReport={schema:'tgg.local-service-status.v1';checkedAt:string;services:{id:ServiceId;status:Status}[]};
 export const astroWorkDeskUrl='http://127.0.0.1:42072/?open=work-desk';
-const allowed:Record<ServiceId,readonly Status[]>={connect:['auth-boundary','unavailable'],skydrive:['app-shell','unavailable'],astro:['auth-boundary','unavailable'],'video-studio':['app-shell','unavailable']};
+const allowed:Record<ServiceId,readonly Status[]>={connect:['auth-boundary','unavailable'],skydrive:['app-shell','unavailable'],astro:['auth-boundary','unavailable'],'video-studio':['app-shell','unavailable'],'native-chatgpt':['app-shell','unavailable']};
 export function parseServiceReport(input:unknown,now=Date.now()):ServiceReport|null{
  if(!input||typeof input!=='object'||Array.isArray(input))return null;
  const x=input as Record<string,unknown>;
- if(Object.keys(x).sort().join(',')!=='checkedAt,schema,services'||x.schema!=='tgg.local-service-status.v1'||typeof x.checkedAt!=='string'||!Array.isArray(x.services)||![3,4].includes(x.services.length))return null;
+ if(Object.keys(x).sort().join(',')!=='checkedAt,schema,services'||x.schema!=='tgg.local-service-status.v1'||typeof x.checkedAt!=='string'||!Array.isArray(x.services)||![3,4,5].includes(x.services.length))return null;
  const when=Date.parse(x.checkedAt);
  if(!Number.isFinite(when)||when>now+1000||now-when>300000||new Date(when).toISOString()!==x.checkedAt)return null;
  const seen=new Set<ServiceId>();
