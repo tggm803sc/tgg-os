@@ -14,3 +14,7 @@ artifacts/
 .DS_Store
 .idea/
 .vscode/
+
+# Windows Workspace local-only receipts and preview captures
+windows-status*.json
+windows-workspace-*.png

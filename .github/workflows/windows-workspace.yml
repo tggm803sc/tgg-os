@@ -1,0 +1,59 @@
+name: Windows workspace acceptance
+on:
+  pull_request:
+    paths:
+      - 'src/components/WindowsWorkspace.tsx'
+      - 'src/components/windowsWorkspace.css'
+      - 'src/windowsWorkspace/**'
+      - 'src/App.tsx'
+      - 'src/components/Hub.tsx'
+      - 'src/components/Os.tsx'
+      - 'src/store.ts'
+      - 'scripts/windows-workspace.mjs'
+      - 'scripts/accept-windows-workspace.mjs'
+      - 'test/windows-workspace.test.mjs'
+      - '.github/workflows/windows-workspace.yml'
+permissions:
+  contents: read
+jobs:
+  windows-contract:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test test/windows-workspace.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm exec vite build -- --base=./
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install chromium
+      - name: Private workspace navigation and untrusted origin boundary
+        run: |
+          set -euo pipefail
+          npx vite preview --host 127.0.0.1 --port 3002 --strictPort > workspace-local.log 2>&1 &
+          local_pid=$!
+          npx vite preview --host 127.0.0.1 --port 3003 --strictPort > workspace-other.log 2>&1 &
+          other_pid=$!
+          trap 'kill "$local_pid" "$other_pid" || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3002/ >/dev/null
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3003/ >/dev/null
+          node scripts/accept-windows-workspace.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-browser-proof
+          path: |
+            windows-workspace-desktop.png
+            windows-workspace-mobile.png
+            workspace-local.log
+            workspace-other.log

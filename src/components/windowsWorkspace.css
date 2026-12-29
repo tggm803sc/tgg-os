@@ -1,0 +1,18 @@
+.shell.windows-shell { width: min(100%, 1180px); }
+.windows-workspace { color-scheme: dark; background: radial-gradient(100% 50% at 50% 0%, #2b2417, #101013 85%); }
+.windows-workspace .control-header h1 { font-size: clamp(1.9rem, 5vw, 3rem); }
+.ww-nav { display:flex; flex-wrap:wrap; gap:.55rem; margin-bottom:1rem; }
+.ww-bridge { border:1px solid #806b35; margin-bottom:1.2rem; }
+.ww-label { color:#ffe5a3; }
+.ww-upload { display:flex; flex-direction:column; gap:.55rem; padding:.5rem 0; }
+.ww-upload input { max-width:100%; background:#282317; border:1px solid #806b35; color:#fff; padding:.5rem; border-radius:.5rem; }
+.ww-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:1rem; }
+.ww-tool { min-width:0; display:flex; flex-direction:column; align-items:flex-start; background:#17171c; border:1px solid #49443a; border-top:2px solid #d5bc68; border-radius:1rem; padding:1rem; overflow-wrap:anywhere; }
+.ww-tool h2 { font-size:1.12rem; margin:.6rem 0; }
+.ww-tool p { color:#cccbd3; line-height:1.55; }
+.ww-tool a { align-self:flex-start; margin-top:auto; }
+.ww-tool details { width:100%; margin-top:auto; }
+.ww-tool summary { cursor:pointer; min-height:44px; display:flex; align-items:center; color:#ffe5a3; }
+.ww-kind { font-size:.68rem; font-weight:700; letter-spacing:.08em; color:#bab5a6; }
+.ww-status { color:#ffe6a9; font-size:.81rem; background:#353026; border:1px solid #7a6941; border-radius:.75rem; padding:.3rem .55rem; }
+.ww-code { display:block; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid #48483f; padding:.65rem; border-radius:.5rem; color:#e6e4d5; background:#0c0c0d; margin:.5rem 0; }

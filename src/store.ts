@@ -4,7 +4,7 @@ const KEY = 'tgg-snap-v1';
 const SHELL_KEY = 'tgg-os-shell-v1';
 const DAY = 24 * 60 * 60 * 1000;
 
-export type ShellScreen = 'os' | 'snap' | 'hub' | 'deploy' | 'production';
+export type ShellScreen = 'os' | 'snap' | 'hub' | 'deploy' | 'production' | 'windows';
 export type SnapTab = 'stories' | 'chat' | 'camera' | 'profile';
 
 export interface ShellState {
@@ -12,7 +12,7 @@ export interface ShellState {
   tab: SnapTab;
 }
 
-const SHELL_SCREENS: ShellScreen[] = ['os', 'snap', 'hub', 'deploy', 'production'];
+const SHELL_SCREENS: ShellScreen[] = ['os', 'snap', 'hub', 'deploy', 'production', 'windows'];
 const SNAP_TABS: SnapTab[] = ['stories', 'chat', 'camera', 'profile'];
 
 /**

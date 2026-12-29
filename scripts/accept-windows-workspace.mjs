@@ -1,0 +1,48 @@
+// Real Chromium UI acceptance: synthetic reports only; never open local programs or actual game saves.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { checkWorkspace } from './windows-workspace.mjs';
+const browser=await chromium.launch({headless:true});
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const pageErrors=[],localRequests=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  page.on('request',r=>{if(/127\.0\.0\.1:(10050|10052)/.test(r.url()))localRequests.push(r.url())});
+  await page.goto('http://127.0.0.1:3002/#windows');
+  await page.getByRole('heading',{name:'One production desktop.'}).waitFor();
+  assert.equal(await page.locator('.ww-tool').count(),6);
+  const links=await page.locator('.ww-tool a').evaluateAll(a=>a.map(n=>n.getAttribute('href')));
+  assert.deepEqual(links,['http://127.0.0.1:10050/console','http://127.0.0.1:10052/skydrive/','https://tggm803sc.github.io/tggm/world/game-studio/index.html']);
+  const report=await checkWorkspace({platform:'other',request:async url=>({status:200,body:url.endsWith('/health')?JSON.stringify({ok:true,service:'tgg-connect',owner:'TGG',auth_required:true}):'<title>TGG SkyDrive</title><meta name="tgg-app" content="skydrive">'})});
+  await page.getByLabel('Load status report').setInputFiles({name:'windows-status.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+  await page.getByText('Local snapshot accepted.',{exact:false}).waitFor();
+  assert.equal(await page.getByText('Local endpoint answered (snapshot)',{exact:true}).count(),2);
+  await page.getByRole('button',{name:'Clear report'}).click();
+  assert.equal(await page.getByText('Local endpoint answered (snapshot)',{exact:true}).count(),0);
+  await page.getByLabel('Load status report').setInputFiles({name:'wrong.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...report,path:'C:\\secret'}))});
+  await page.getByText('Report rejected.',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'← TGG OS',exact:true}).click();
+  await page.getByRole('heading',{name:'One system. Whole industry.'}).waitFor();
+  assert.ok(await page.getByRole('link',{name:/TGG World Official/}).count() || await page.locator('a[href="https://tggm803sc.github.io/tggm/world/world.html"]').count());
+  await page.getByRole('button',{name:/TGG Windows Workspace/}).click();
+  await page.getByRole('heading',{name:'One production desktop.'}).waitFor();
+  await page.reload();
+  await page.getByRole('heading',{name:'One production desktop.'}).waitFor();
+  assert.equal(await page.getByText('Local endpoint answered (snapshot)',{exact:true}).count(),0,'report must not persist');
+  await page.screenshot({path:'windows-workspace-desktop.png'});
+  await page.getByRole('button',{name:'Open TGG Hub ↗'}).click();
+  await page.getByRole('heading',{name:'TGG Hub'}).waitFor();
+  await page.getByRole('button',{name:/TGG Windows Workspace/}).click();
+  await page.getByRole('heading',{name:'One production desktop.'}).waitFor();
+  assert.deepEqual(localRequests,[],'opening the workspace never probes or launches');
+  assert.deepEqual(pageErrors,[]);
+  const narrow=await browser.newPage({viewport:{width:390,height:844}});
+  await narrow.goto('http://127.0.0.1:3003/#windows');
+  await narrow.getByText('Catalog only · public or remote browser',{exact:true}).waitFor();
+  assert.equal(await narrow.locator('input[type=file]').count(),0);
+  assert.equal(await narrow.locator('.ww-tool a[href^="http://127.0.0.1"]').count(),0);
+  assert.equal(await narrow.locator('.ww-tool').count(),6);
+  assert.equal(await narrow.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await narrow.screenshot({path:'windows-workspace-mobile.png'});
+  console.log('PASS: local route, six tool cards, strict report import and clear, unchanged TGG OS / Hub navigation, no automatic local requests, nonlocal disabled, mobile layout.');
+}finally{await browser.close()}

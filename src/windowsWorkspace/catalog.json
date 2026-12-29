@@ -1,0 +1,46 @@
+[
+  {
+    "id": "connect",
+    "name": "TGG Connect",
+    "kind": "loopback",
+    "url": "http://127.0.0.1:10050/console",
+    "checkUrl": "http://127.0.0.1:10050/health",
+    "detail": "One integration bridge, scoped adapter registry, task queue, artifact transfer and operator approval. Open the existing console; authenticate there only."
+  },
+  {
+    "id": "skydrive",
+    "name": "TGG SkyDrive",
+    "kind": "loopback",
+    "url": "http://127.0.0.1:10052/skydrive/",
+    "checkUrl": "http://127.0.0.1:10052/skydrive/",
+    "detail": "Private files in the opt-in SkyDrive service. This launch target requires the separate local service and unlock; it is not a public upload or sync service."
+  },
+  {
+    "id": "astro",
+    "name": "TGG AI Studio · Work Desk / Astro",
+    "kind": "native",
+    "executable": "TGGLocalAI.exe",
+    "detail": "Existing local Ollama-powered Windows application. Open Work Desk or Astro inside the installed app; model and agent operation still require their own verification."
+  },
+  {
+    "id": "game-studio",
+    "name": "TGG Game Studio",
+    "kind": "web",
+    "url": "https://tggm803sc.github.io/tggm/world/game-studio/index.html",
+    "detail": "Existing game-production workspace. Use its own project and release boundaries, not a new game or live-save controller."
+  },
+  {
+    "id": "blender",
+    "name": "Blender",
+    "kind": "native",
+    "executable": "blender.exe",
+    "detail": "Open the operator-selected local installation for modeling, UV, texturing and asset review. No work file is opened automatically."
+  },
+  {
+    "id": "unreal",
+    "name": "Unreal Engine",
+    "kind": "native",
+    "executable": "UnrealEditor.exe",
+    "detail": "Open the operator-selected local editor for real-time look development. No project is opened or migrated automatically."
+  }
+]

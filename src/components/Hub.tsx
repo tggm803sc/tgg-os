@@ -5,6 +5,7 @@ import EngineeringActivity from './EngineeringActivity';
 interface Props {
   onOpenDeploy: () => void;
   onOpenProduction: () => void;
+  onOpenWindows: () => void;
   onBack: () => void;
   onOpenSnap: () => void;
 }
@@ -27,7 +28,7 @@ type DeployStatus = {
   releaseCount?: number;
 };
 
-export default function Hub({ onOpenDeploy, onOpenProduction, onBack, onOpenSnap }: Props) {
+export default function Hub({ onOpenDeploy, onOpenProduction, onOpenWindows, onBack, onOpenSnap }: Props) {
   const endpoint = (import.meta.env.VITE_TGG_DEPLOY_URL || '').replace(/\/$/, '');
   const [deployStatus, setDeployStatus] = useState<DeployStatus | null>(null);
   const [connection, setConnection] = useState<'unconfigured' | 'connecting' | 'online' | 'offline'>('unconfigured');
@@ -72,6 +73,7 @@ export default function Hub({ onOpenDeploy, onOpenProduction, onBack, onOpenSnap
         <h2>Build it here. Ship it through TGG.</h2>
         <p>TGG Source, Projects, CI and Deploy are being connected as one owned workflow. Existing project code stays in its own repository and release boundary.</p>
         <button type="button" className="control-primary" onClick={onOpenProduction}>Production Headquarters</button>
+        <button type="button" className="control-secondary" onClick={onOpenWindows}>TGG Windows Workspace <span>↗</span></button>
         <a className="control-secondary" href="./gravity/index.html">Open TGG Gravity <span>Queue workspace</span></a>
         <button type="button" className="control-secondary" onClick={onOpenDeploy}>Open TGG Deploy <span>↗</span></button>
       </Panel>

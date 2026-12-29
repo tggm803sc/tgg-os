@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { localWorkspace, parseReceipt, statusFor, tools, type Receipt } from '../windowsWorkspace/model';
+import './windowsWorkspace.css';
+
+export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:()=>void}) {
+  const local = localWorkspace(window.location.origin);
+  const [receipt,setReceipt] = useState<Receipt|null>(null);
+  const [notice,setNotice] = useState('');
+  const [now,setNow] = useState(Date.now);
+  useEffect(()=>{
+    if (!receipt) return;
+    const timer = window.setInterval(()=>setNow(Date.now()),1000);
+    return ()=>window.clearInterval(timer);
+  },[receipt]);
+
+  async function importReport(file: File | undefined) {
+    // In-memory, explicit local import; never persist machine status in browser storage.
+    setReceipt(null);
+    setNotice('');
+    if(!file || !local) return;
+    try {
+      if(file.size > 8192) throw new Error();
+      const parsed = parseReceipt(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+      if(!parsed) throw new Error();
+      setNow(Date.now());
+      setReceipt(parsed);
+      setNotice('Local snapshot accepted. It shows observed endpoints and nominated executables only, not current control authority.');
+    } catch {
+      setNotice('Report rejected. Use a fresh, unmodified Windows Workspace report from the local command below.');
+    }
+  }
+  const fresh = Boolean(receipt && parseReceipt(receipt,now));
+
+  return <main className="control-screen windows-workspace">
+    <header className="control-header">
+      <div className="ww-nav">
+        <button type="button" className="control-back" onClick={onBack}>← TGG OS</button>
+        <button type="button" className="control-back" onClick={onHub}>Open TGG Hub ↗</button>
+      </div>
+      <span className="control-eyebrow">TGG FIRST · WINDOWS WORKSPACE</span>
+      <h1>One production desktop.</h1>
+      <p>Connect the existing local applications and TGG studios without replacing Windows or creating another bridge.</p>
+    </header>
+    <section className="ww-bridge hub-panel" aria-labelledby="ww-bridge">
+      <span className="control-eyebrow">CONNECTION BOUNDARY</span>
+      <h2 id="ww-bridge">TGG Connect is the bridge</h2>
+      <p>Task approvals, adapter scopes and artifact transfer stay in the existing TGG Connect console. Opening an application does not authorize AI to operate it. Desktop control and local model integration are not verified by this workspace.</p>
+      {local ? <><p className="ww-label">Local workspace · operator-only file import</p>
+        <p>From this repository in a local terminal, select your installed executables if desired. No scan of projects, no credentials in reports.</p>
+        <code className="ww-code">node scripts/windows-workspace.mjs check &gt; windows-status.json</code>
+        <label className="ww-upload">Load status report
+          <input type="file" accept=".json,application/json" onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void importReport(file);}} />
+        </label>
+        <p role="status">{notice || 'No local report imported.'}{receipt && !fresh ? ' Snapshot expired; availability is unknown again.' : ''}</p>
+        {fresh && receipt && <p>Checked at {new Date(receipt.checkedAt).toLocaleTimeString()} · {receipt.platform === 'win32' ? 'Windows report' : 'Non-Windows test report'} · expires in five minutes.</p>}
+        {receipt && <button type="button" className="control-secondary" onClick={()=>{setReceipt(null);setNotice('Local snapshot cleared.');}}>Clear report</button>}
+      </> : <><p className="ww-label">Catalog only · public or remote browser</p>
+        <p>Local tools and import are disabled here. On The-Studio, open the repository and run <code>npm run windows:workspace</code> to open the local-only TGG OS.</p>
+      </>}
+    </section>
+    <div className="ww-grid" aria-label="Windows workspace tools">
+      {tools.map(tool=><article className="ww-tool" key={tool.id}>
+        <span className="ww-kind">{tool.kind==='native'?'WINDOWS APPLICATION':tool.kind==='web'?'WEB WORKSPACE':'PRIVATE LOOPBACK'}</span>
+        <h2>{tool.name}</h2>
+        <span className="ww-status">{statusFor(tool,receipt,now)}</span>
+        <p>{tool.detail}</p>
+        {tool.kind==='web' && <a className="control-secondary" href={tool.url} target="_blank" rel="noopener noreferrer">Open existing workspace ↗</a>}
+        {tool.kind==='loopback' && (local
+          ? <a className="control-secondary" href={tool.url} target="_blank" rel="noopener noreferrer">Open local {tool.id === 'connect' ? 'console' : 'app'} ↗</a>
+          : <p className="ww-label">Local launch unavailable on this origin.</p>)}
+        {tool.kind==='native' && local && <details>
+          <summary>Open from local Windows terminal</summary>
+          <p>Choose the trusted installed {tool.executable} yourself. This opens only that program and passes no workspace, project or command arguments.</p>
+          <code className="ww-code">node scripts/windows-workspace.mjs open {tool.id} "C:\Path\To\{tool.executable}" --confirm {tool.id}</code>
+          <p>Check a nominated executable without launching: add <code>--{tool.id} "C:\Path\To\{tool.executable}"</code> to the status command.</p>
+        </details>}
+      </article>)}
+    </div>
+    <footer className="control-footer">One front door · Connect retains authorization · no automatic jobs, installs, uploads or project changes.</footer>
+  </main>;
+}
