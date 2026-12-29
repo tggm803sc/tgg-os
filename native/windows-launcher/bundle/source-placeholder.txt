@@ -1,0 +1,1 @@
+Build process replaces this source placeholder with the tracked TGG OS Vite output in a temporary staging directory.

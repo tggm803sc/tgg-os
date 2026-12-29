@@ -96,3 +96,38 @@ Choose **Studio catalog** in the Windows Workspace (or **Registry** in existing 
 ```
 
 The example is fictional; real links remain subject to GitHub's account permissions. Names are unique (case-insensitive), branches validated and links restricted to the known repository owner. The public/mobile view only renders the approved public registry and existing public app links; it ignores private local storage, cannot import private metadata and never requests Windows loopback services. The proposed TGG Phone shortcut targets this same route once this OS change is published. Secure authenticated phone-to-Connect / SkyDrive access is a later device gate, not a feature claimed complete by the responsive screen.
+
+
+## TGG OS Windows Setup / launcher (private install review)
+
+The **TGG-OS-Setup.exe** review build contains the existing compiled TGG OS Workspace, not a new assistant or a duplicate Connect service. It needs no Node/Go installation at runtime. On Windows 10/11 x64:
+
+1. Verify the exact candidate SHA-256 against its build receipt; keep the downloaded installer for uninstall. This review executable is unsigned, not a signed production release. Do not disable Windows security to run it.
+2. Open the installer; confirm installation for your Windows user. It installs only `%LOCALAPPDATA%\TGG\OSLauncher\TGG-OS.exe`, a local hash receipt, and its own Start Menu shortcuts.
+3. Opt into **Open TGG OS when signing in** if desired. This is per-user Windows sign-in, not a boot-time background system service. No administrator permissions or global settings.
+4. Launch **TGG OS Workspace** from the Start Menu. If the known existing TGG OS is already responding on `127.0.0.1:3002`, the launcher reuses it rather than stopping/updating it. An older running OS build may not yet have the Workspace screen; leave it untouched until its separate review/upgrade is approved. If port 3002 is empty, the launcher serves its embedded build on **127.0.0.1 only**. If an unrecognized app occupies it, the launcher refuses to replace it.
+
+The launcher starts only the OS front door. It never installs, starts, unlocks or obtains authentication from Connect, SkyDrive, Ollama, Astro, Blender, Unreal, or any private service. It does not grant desktop control; normal scoped Connect approvals remain required.
+
+### Start, disable, uninstall
+
+Open **TGG OS Startup Settings** from the Start Menu to explicitly enable, disable or leave the sign-in shortcut unchanged. The downloaded setup can also be used from a local PowerShell terminal:
+
+```powershell
+# Explicit optional installation, without opening a browser
+.\TGG-OS-Setup.exe --install --startup off
+# Or: --install --startup on (explicit opt-in)
+.\TGG-OS-Setup.exe --enable-startup
+.\TGG-OS-Setup.exe --disable-startup
+.\TGG-OS-Setup.exe --status
+# Prepare/reuse only the local OS preview without opening the browser
+.\TGG-OS-Setup.exe --prepare
+# Stop only this launcher's owned embedded preview, not an existing Vite server
+.\TGG-OS-Setup.exe --stop
+# Use the downloaded installer, not its installed copy:
+.\TGG-OS-Setup.exe --uninstall
+```
+
+Uninstall removes only the hash-verified launcher and its owned Start Menu/startup shortcuts. It keeps unrelated files (even files in the launcher directory), project repositories, game saves, SkyDrive storage and browser data. A changed or unrelated executable/link is refused rather than overwritten. Close/retry if Windows still has the installed EXE locked. The original setup detects an installed launcher and allows opening it or explicitly uninstalling it before an upgrade.
+
+For development, `npm ci` plus a locally installed Go 1.24+ compiler and `npm run windows:launcher` creates `artifacts/windows-launcher/TGG-OS-Setup.exe`, `SHA256SUMS`, and an exact source build receipt. It embeds the tracked Vite output with local system-font fallback and no new network server except its loopback static preview. The Windows CI smoke exercises real per-user install and shortcut creation/removal in a disposable runner; it is not a physical PC installation or actual login/desktop control result. The owner must install/review on The-Studio separately.
