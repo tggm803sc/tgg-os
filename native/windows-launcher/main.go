@@ -100,6 +100,7 @@ func interactive(src string)error{
 // Closed action grammar: no URLs, paths, shell commands or arbitrary args.
 func parseAction(args []string)(string,string,error){
  if len(args)==0{return "interactive","",nil}
+ if len(args)==2&&args[0]=="--import-catalog"&&args[1]!=""{return "import-catalog",args[1],nil}
  if len(args)==3&&args[0]=="--install"&&args[1]=="--startup"&&(args[2]=="on"||args[2]=="off"){return "install",args[2],nil}
  if len(args)==1{
   switch args[0]{case "--open","--startup","--prepare","--serve","--stop","--enable-startup","--disable-startup","--settings","--status","--uninstall":return args[0][2:],"",nil}
@@ -113,6 +114,7 @@ func run(args []string,exe string)error{
  case "install":_,err=installAction(exe,option);return err
  case "uninstall":return uninstallAction(exe)
  case "settings":return settings()
+ case "import-catalog":return importCatalog(exe,option)
  case "status":return status()
  case "serve":return serve()
  case "prepare":return prepare(exe)

@@ -42,7 +42,7 @@ const CREW_SNAPS = ['BOOTH 3', 'TAKE 47', 'SOUNDCHECK', 'THE BUS', 'ON STAGE', '
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState() ?? seedState());
   const [screen, setScreen] = useState<ShellScreen>(() =>
-    window.location.hash === '#windows' ? 'windows' : window.location.hash === '#production' ? 'production' : loadShell().screen,
+    (window.location.hash === '#windows' || window.location.hash.startsWith('#windows?')) ? 'windows' : window.location.hash === '#production' ? 'production' : loadShell().screen,
   );
   const [tab, setTab] = useState<SnapTab>(() => loadShell().tab);
   const [draft, setDraft] = useState<string | null>(null);

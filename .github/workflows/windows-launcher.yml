@@ -5,6 +5,7 @@ on:
       - 'native/windows-launcher/**'
       - 'scripts/build-windows-launcher.mjs'
       - 'scripts/test-windows-launcher.ps1'
+      - 'scripts/accept-native-catalog-handoff.mjs'
       - '.github/workflows/windows-launcher.yml'
       - 'src/**'
       - 'package.json'
@@ -16,6 +17,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -49,6 +52,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -78,6 +83,7 @@ jobs:
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3002/ | grep -F '<meta name="tgg-app" content="tgg-os">'
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3003/ >/dev/null
           node scripts/accept-windows-workspace.mjs
+          (cd native/windows-launcher && TGG_HANDOFF_BROWSER_TEST=1 go test -v -run TestBrowserNativeCatalog ./...)
       - uses: actions/upload-artifact@v4
         if: always()
         with:

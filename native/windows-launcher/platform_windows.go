@@ -38,9 +38,11 @@ func dialog(text string,buttons uint32,defaultNo bool)int{
  return int(res)
 }
 func showInfo(text string){caption,_:=syscall.UTF16PtrFromString("TGG OS Workspace");message,_:=syscall.UTF16PtrFromString(text);user32.NewProc("MessageBoxW").Call(0,uintptr(unsafe.Pointer(message)),uintptr(unsafe.Pointer(caption)),0x40)}
-func openBrowser()error{
+func openBrowser()error{return openBrowserAt(workspaceURL)}
+func openBrowserAt(destination string)error{
+ if destination!=workspaceURL&&!strings.HasPrefix(destination,workspaceURL+"?catalogPort="){return errors.New("unrecognized workspace destination")}
  verb,_:=syscall.UTF16PtrFromString("open")
- target,_:=syscall.UTF16PtrFromString(workspaceURL)
+ target,_:=syscall.UTF16PtrFromString(destination)
  res,_,_:=shell32.NewProc("ShellExecuteW").Call(0,uintptr(unsafe.Pointer(verb)),uintptr(unsafe.Pointer(target)),0,0,1)
  if res<=32{return errors.New("could not open the default browser")}
  return nil

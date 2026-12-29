@@ -4,7 +4,8 @@ import { EventEmitter } from 'node:events';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseRoster } from '../src/production/operatorRegistry.ts';
+import { parseNativeCatalogHash, saveImportedCatalog } from '../src/windowsWorkspace/nativeCatalogHandoff.ts';
+import { parseRoster, storageKey } from '../src/production/operatorRegistry.ts';
 import { localWorkspace, parseReceipt, statusFor, tools } from '../src/windowsWorkspace/model.ts';
 import { checkWorkspace, identityMatches, nativePathIsAllowed, openNative, parseArgs, resolveExecutable } from '../scripts/windows-workspace.mjs';
 const now=new Date('2026-12-29T13:00:00.000Z');
@@ -95,4 +96,26 @@ test('shared project registry accepts metadata-only rows and rejects paths, cred
     {...expected,repositories:[row,{...row,name:'Fixture-One',url:'https://github.com/tggm803sc/Fixture-One'}]},
     {...expected,privateReadiness:[{title:'fixture',gates:['https://github.com/tggm803sc/fixture-one?token=bad']}]},
   ])assert.throws(()=>parseRoster(input));
+});
+
+test('native catalog fragment is local-only, exact and has no data or URL field',()=>{
+ const nonce='a'.repeat(64),hash='#windows?catalogPort=54321&catalogNonce='+nonce;
+ assert.deepEqual(parseNativeCatalogHash(hash,'http://127.0.0.1:3002'),{port:54321,nonce});
+ for(const invalid of [hash+'&url=https://bad',hash+'&catalogPort=54322',hash.replace('54321','3002'),hash.replace('54321','99999'),hash.replace(nonce,'short')])assert.equal(parseNativeCatalogHash(invalid,'http://127.0.0.1:3002'),null);
+ assert.equal(parseNativeCatalogHash(hash,'http://127.0.0.1:3003'),null);
+ assert.equal(parseNativeCatalogHash(hash,'https://tggm803sc.github.io'),null);
+});
+test('native import saves only empty registry, recognizes identical data and preserves all conflicting existing values',()=>{
+ const d={repositories:[{name:'fixture-one',visibility:'private',branch:'main',url:'https://github.com/tggm803sc/fixture-one'}],privateReadiness:[]};
+ const memory=new Map(),store={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ assert.deepEqual(saveImportedCatalog(d,store),{status:'saved',count:1});
+ assert.deepEqual(saveImportedCatalog(d,store),{status:'unchanged',count:1});
+ const original=memory.get(storageKey);
+ assert.deepEqual(saveImportedCatalog({repositories:[],privateReadiness:[]},store),{status:'held',count:0});
+ assert.equal(memory.get(storageKey),original);
+ memory.set(storageKey,'malformed legacy bytes');
+ assert.deepEqual(saveImportedCatalog(d,store),{status:'held',count:1});
+ assert.equal(memory.get(storageKey),'malformed legacy bytes');
+ assert.throws(()=>saveImportedCatalog({...d,secret:'fixture'},store));
+ assert.equal(memory.get(storageKey),'malformed legacy bytes');
 });

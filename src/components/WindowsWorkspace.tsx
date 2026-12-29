@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { parseNativeCatalogHash, completeNativeCatalogHandoff, type NativeCatalogReceipt } from '../windowsWorkspace/nativeCatalogHandoff';
 import { localWorkspace, parseReceipt, statusFor, tools, type Receipt } from '../windowsWorkspace/model';
 import './windowsWorkspace.css';
 import WorkspaceProjects from './WorkspaceProjects';
@@ -6,6 +7,32 @@ import WorkspaceProjects from './WorkspaceProjects';
 export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:()=>void}) {
   const local = localWorkspace(window.location.origin);
   const [view,setView]=useState<'tools'|'projects'>(local?'tools':'projects');
+  const initialHash=useRef(window.location.hash);
+  const handoffWork=useRef<Promise<NativeCatalogReceipt>|null>(null);
+  const [nativeNotice,setNativeNotice]=useState('');
+  const [projectRevision,setProjectRevision]=useState(0);
+  useEffect(()=>{
+    if(!initialHash.current.startsWith('#windows?'))return;
+    const token=parseNativeCatalogHash(initialHash.current,window.location.origin);
+    if(window.location.hash===initialHash.current)window.history.replaceState(null,'',window.location.pathname+window.location.search+'#windows');
+    if(!token){setNativeNotice('Native catalog handoff refused.');return;}
+    if(!handoffWork.current)handoffWork.current=completeNativeCatalogHandoff(token,window.location.origin);
+    let active=true;
+    void handoffWork.current.then(result=>{
+      if(!active)return;
+      const messages={
+        saved:'Native catalog imported: '+result.count+' repository records saved locally.',
+        unchanged:'Native catalog already matches these '+result.count+' records. No changes.',
+        held:'Existing catalog differs; it was left unchanged. Use the catalog file picker and explicit Save to replace.',
+        rejected:'Native catalog rejected by the metadata validator; nothing imported.',
+        failed:'Native catalog handoff unavailable; nothing imported.',
+      };
+      setNativeNotice(messages[result.status]+(result.acknowledged?'':' Launcher acknowledgement unavailable.'));
+      setProjectRevision(n=>n+1);
+      setView('projects');
+    });
+    return ()=>{active=false};
+  },[]);
   const [receipt,setReceipt] = useState<Receipt|null>(null);
   const [notice,setNotice] = useState('');
   const [now,setNow] = useState(Date.now);
@@ -47,7 +74,8 @@ export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:
       <button type="button" className="control-secondary" aria-pressed={view==='tools'} onClick={()=>setView('tools')}>Tools</button>
       <button type="button" className="control-secondary" aria-pressed={view==='projects'} onClick={()=>setView('projects')}>Studio catalog</button>
     </nav>
-    {view==='projects' ? <WorkspaceProjects local={local} /> : <>
+    {nativeNotice&&<p role="status" className="ww-label">{nativeNotice}</p>}
+    {view==='projects' ? <WorkspaceProjects key={projectRevision} local={local} /> : <>
     <div className="ww-grid" aria-label="Windows workspace tools">
       {tools.map(tool=><article className="ww-tool" key={tool.id}>
         <span className="ww-kind">{tool.kind==='native'?'WINDOWS APPLICATION':tool.kind==='web'?'WEB WORKSPACE':'PRIVATE LOOPBACK'}</span>

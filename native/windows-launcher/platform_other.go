@@ -13,7 +13,8 @@ const(idYes=6;idNo=7;idCancel=2;choiceYesNo=4;choiceYesNoCancel=3)
 func localBase()(string,error){return "",errors.New("native install is Windows only")}
 func dialog(string,uint32,bool)int{return idCancel}
 func showInfo(text string){_,_=os.Stderr.WriteString(text+"\n")}
-func openBrowser()error{return errors.New("native browser open is Windows only")}
+func openBrowser()error{return openBrowserAt(workspaceURL)}
+func openBrowserAt(string)error{return errors.New("native browser open is Windows only")}
 func startSelf(exe string,args ...string)error{
  cmd:=exec.Command(exe,args...)
  if err:=cmd.Start();err!=nil{return err};return cmd.Process.Release()
