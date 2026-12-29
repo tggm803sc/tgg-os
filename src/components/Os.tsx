@@ -14,12 +14,13 @@ import {
 interface Props {
   onOpenSnap: () => void;
   onOpenHub: () => void;
+  onOpenWindows: () => void;
   streak: number;
   snapsSent: number;
   crew: number;
 }
 
-export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: Props) {
+export default function Os({ onOpenSnap, onOpenHub, onOpenWindows, streak, snapsSent, crew }: Props) {
   const [now, setNow] = useState(() => new Date());
   const [query, setQuery] = useState('');
   const [showRecovery, setShowRecovery] = useState(false);
@@ -72,6 +73,10 @@ export default function Os({ onOpenSnap, onOpenHub, streak, snapsSent, crew }: P
           <button type="button" className="os-hub-launch" onClick={onOpenHub}>
             <span><b>TGG HUB</b><small>Command center · projects · deployments</small></span>
             <strong>Open Hub ↗</strong>
+          </button>
+          <button type="button" className="os-hub-launch" onClick={onOpenWindows}>
+            <span><b>TGG Windows Workspace</b><small>Connect · SkyDrive · Astro · Studios</small></span>
+            <strong>Open workspace ↗</strong>
           </button>
         </div>
 

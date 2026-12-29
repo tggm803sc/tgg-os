@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3002",
+    "windows:workspace": "vite --host 127.0.0.1 --port 3002 --strictPort --open /#windows",
     "prebuild": "node scripts/apk-meta.mjs",
     "apk:meta": "node scripts/apk-meta.mjs",
     "build": "vite build",

@@ -14,6 +14,7 @@ import SnapViewer from './components/SnapViewer';
 import Profile from './components/Profile';
 import Os from './components/Os';
 import Hub from './components/Hub';
+import WindowsWorkspace from './components/WindowsWorkspace';
 import DeployConsole from './components/DeployConsole';
 import ProductionHQ from './production/ProductionHQ';
 import { CameraIcon, ChatIcon, ProfileIcon, StoriesIcon } from './components/icons';
@@ -41,7 +42,7 @@ const CREW_SNAPS = ['BOOTH 3', 'TAKE 47', 'SOUNDCHECK', 'THE BUS', 'ON STAGE', '
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState() ?? seedState());
   const [screen, setScreen] = useState<ShellScreen>(() =>
-    window.location.hash === '#production' ? 'production' : loadShell().screen,
+    window.location.hash === '#windows' ? 'windows' : window.location.hash === '#production' ? 'production' : loadShell().screen,
   );
   const [tab, setTab] = useState<SnapTab>(() => loadShell().tab);
   const [draft, setDraft] = useState<string | null>(null);
@@ -58,7 +59,7 @@ export default function App() {
 
   useEffect(() => {
     saveShell({ screen, tab });
-    if (screen !== "production" && window.location.hash === "#production") {
+    if ((screen !== "production" && window.location.hash === "#production") || (screen !== "windows" && window.location.hash === "#windows")) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }, [screen, tab]);
@@ -324,17 +325,20 @@ export default function App() {
 
   return (
     <div className="stage">
-      <div className="shell">
+      <div className={`shell ${screen === "windows" ? "windows-shell" : ""}`}>
         {screen === 'os' ? (
           <Os
             onOpenSnap={() => setScreen('snap')}
             onOpenHub={() => setScreen('hub')}
+            onOpenWindows={() => setScreen('windows')}
             streak={state.me.streakBest}
             snapsSent={state.me.snapsSent}
             crew={state.friends.length}
           />
         ) : screen === 'hub' ? (
-          <Hub onOpenProduction={() => setScreen('production')} onOpenDeploy={() => setScreen('deploy')} onBack={() => setScreen('os')} onOpenSnap={() => setScreen('snap')} />
+          <Hub onOpenWindows={() => setScreen('windows')} onOpenProduction={() => setScreen('production')} onOpenDeploy={() => setScreen('deploy')} onBack={() => setScreen('os')} onOpenSnap={() => setScreen('snap')} />
+        ) : screen === 'windows' ? (
+          <WindowsWorkspace onBack={() => setScreen('os')} onHub={() => setScreen('hub')} />
         ) : screen === 'production' ? (
           <ProductionHQ onBack={() => setScreen('hub')} />
         ) : screen === 'deploy' ? (
