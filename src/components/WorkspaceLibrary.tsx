@@ -1,7 +1,7 @@
 import {useState} from 'react';
-import {decodeLocalLibrary,getLocalLibrary,libraryFilter,localLibraryKey,LOCAL_LIBRARY_MAX_BYTES,videoStudioUrl,type LocalLibrary} from '../windowsWorkspace/localAppLibrary';
+import {decodeLocalLibrary,getLocalLibrary,libraryFilter,localLibraryKey,LOCAL_LIBRARY_MAX_BYTES,videoStudioUrl,nativeChatgptUrl,type LocalLibrary} from '../windowsWorkspace/localAppLibrary';
 
-export default function WorkspaceLibrary({local,videoReady,onRefresh,checking}:{local:boolean;videoReady:boolean;onRefresh:()=>void;checking:boolean}){
+export default function WorkspaceLibrary({local,videoReady,nativeChatReady,onRefresh,checking}:{local:boolean;videoReady:boolean;nativeChatReady:boolean;onRefresh:()=>void;checking:boolean}){
  const [saved,setSaved]=useState(()=>{try{return local?getLocalLibrary(true,window.localStorage):null;}catch{return null;}});
  const [pending,setPending]=useState<LocalLibrary|null>(null),[notice,setNotice]=useState('');
  const [search,setSearch]=useState(''),[kind,setKind]=useState('all'),[readiness,setReadiness]=useState('all'),[page,setPage]=useState(0);
@@ -33,7 +33,7 @@ export default function WorkspaceLibrary({local,videoReady,onRefresh,checking}:{
    </div>
    <p role="status">{rows.length?current*limit+1:0}–{Math.min(rows.length,(current+1)*limit)} of {rows.length} matching records</p>
    <div className="ww-actions"><button className="control-secondary" type="button" disabled={current===0} onClick={()=>setPage(current-1)}>Previous</button><button className="control-secondary" type="button" disabled={(current+1)*limit>=rows.length} onClick={()=>setPage(current+1)}>Next</button></div>
-   <ul className="ww-project-list" aria-label="Local application and archive records">{rows.slice(current*limit,(current+1)*limit).map(r=><li key={r.id} className="ww-app-row"><div><strong>{r.title}</strong><p>{r.summary}</p><span>{r.kind} · {r.readiness}{r.version?' · '+r.version:''}</span></div>{r.localAppId==='studio-play-desk'&&<p className="ww-label">Owner launch: open the installed TGG Studio Play Desk (Library) Start Menu shortcut. No file path or execution permission is imported.</p>}{r.localAppId==='video-studio'&&(videoReady?<a className="control-secondary" href={videoStudioUrl} target="_blank" rel="noopener noreferrer">Open verified local Video Studio ↗</a>:<button type="button" className="control-secondary" disabled={checking} onClick={onRefresh}>Check Video Studio availability</button>)}</li>)}</ul>
+   <ul className="ww-project-list" aria-label="Local application and archive records">{rows.slice(current*limit,(current+1)*limit).map(r=><li key={r.id} className="ww-app-row"><div><strong>{r.title}</strong><p>{r.summary}</p><span>{r.kind} · {r.readiness}{r.version?' · '+r.version:''}</span></div>{r.localAppId==='studio-play-desk'&&<p className="ww-label">Owner launch: open the installed TGG Studio Play Desk (Library) Start Menu shortcut. No file path or execution permission is imported.</p>}{r.localAppId==='video-studio'&&(videoReady?<a className="control-secondary" href={videoStudioUrl} target="_blank" rel="noopener noreferrer">Open verified local Video Studio ↗</a>:<button type="button" className="control-secondary" disabled={checking} onClick={onRefresh}>Check Video Studio availability</button>)}{r.localAppId==='native-chatgpt'&&(nativeChatReady?<a className="control-secondary" href={nativeChatgptUrl} target="_blank" rel="noopener noreferrer">Open verified local TGG ChatGPT ↗</a>:<button type="button" className="control-secondary" disabled={checking} onClick={onRefresh}>Check TGG ChatGPT availability</button>)}</li>)}</ul>
    {!rows.length&&<p>No matching local records.</p>}
   </>}
  </section>;

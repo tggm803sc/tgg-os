@@ -102,7 +102,7 @@ export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:
       {local&&<button type="button" className="control-secondary" aria-pressed={view==='library'} onClick={()=>setView('library')}>Apps &amp; archives</button>}
     </nav>
     {nativeNotice&&<p role="status" className="ww-label">{nativeNotice}</p>}
-    {view==='projects' ? <WorkspaceProjects key={projectRevision} local={local} /> : view==='library' ? <><WorkspaceLibrary local={local} videoReady={Boolean(liveReport&&parseServiceReport(liveReport,now)?.services.some(s=>s.id==='video-studio'&&s.status==='app-shell'))} onRefresh={()=>void refresh()} checking={checkingLive} />{liveNotice&&<p role="status">{liveNotice}</p>}</> : <>
+    {view==='projects' ? <WorkspaceProjects key={projectRevision} local={local} /> : view==='library' ? <><WorkspaceLibrary local={local} videoReady={Boolean(liveReport&&parseServiceReport(liveReport,now)?.services.some(s=>s.id==='video-studio'&&s.status==='app-shell'))} nativeChatReady={Boolean(liveReport&&parseServiceReport(liveReport,now)?.services.some(s=>s.id==='native-chatgpt'&&s.status==='app-shell'))} onRefresh={()=>void refresh()} checking={checkingLive} />{liveNotice&&<p role="status">{liveNotice}</p>}</> : <>
     <div className="ww-grid" aria-label="Windows workspace tools">
       {tools.map(tool=><article className="ww-tool" key={tool.id}>
         <span className="ww-kind">{tool.kind==='native'?'WINDOWS APPLICATION':tool.kind==='web'?'WEB WORKSPACE':'PRIVATE LOOPBACK'}</span>

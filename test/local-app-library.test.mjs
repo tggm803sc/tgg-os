@@ -9,6 +9,8 @@ test('large bounded private catalog retains all records and filters without arbi
  rows[4]=row('video-fixture',{kind:'app',title:'Video fixture',readiness:'verified',localAppId:'video-studio'});
  assert.deepEqual(decodeLocalLibrary(JSON.stringify(data(rows)),now),data(rows));
  assert.equal(libraryFilter(rows,'video','app','verified').length,1);
+ const native=row('native-chat-fixture',{kind:'app',readiness:'verified',localAppId:'native-chatgpt'});
+ assert.deepEqual(parseLocalLibrary(data([native]),now),data([native]));
  assert.equal(libraryFilter(rows,'','archive','all').length,1357);
 });
 test('rejects private paths, URLs, raw IDs, extra keys, duplicate IDs, arbitrary launch or invalid source',()=>{

@@ -168,3 +168,14 @@ health probe confirms the expected app and mode. An older launcher has no
 Video Studio result, so the button stays held. No automatic service starts,
 new bridge, arbitrary native execution, credentials, network exposure, or
 actions on real project files are introduced.
+
+
+The fixed native-chatgpt app ID can additionally open the existing native
+TGG ChatGPT V1.8.3 local app at 127.0.0.1:8767 only after an explicit
+status check verifies the expected signature, version and local-only mode.
+Health fields such as storage are intentionally ignored, not returned,
+displayed or persisted. This is only the app identity, not proof of local
+model access, provider selection, AI authority, or desktop control. No app
+launch executable, startup modification, profile changes or service
+installation is involved. Older 3/4-service reports still work with no
+native ChatGPT proof and the link stays held.

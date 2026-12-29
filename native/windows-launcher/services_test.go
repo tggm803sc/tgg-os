@@ -19,6 +19,9 @@ func TestServiceIdentity(t *testing.T) {
 		{"skydrive", 200, `<title>TGG SkyDrive</title>`, "unavailable"},
 		{"skydrive", 302, `<title>TGG SkyDrive</title><meta name="tgg-app" content="skydrive">`, "unavailable"},
 		{"astro", 403, `{"error":"Missing or invalid TGG local API token. Reload the TGG Studio window.","version":"1.5.0"}`, "auth-boundary"},
+		{"native-chatgpt", 200, `{"signature":"TGG_CHATGPT_LOCAL","version":"1.8.3","mode":"local-only","storage":"synthetic-private-field"}`, "app-shell"},
+		{"native-chatgpt", 200, `{"signature":"TGG_CHATGPT_LOCAL","version":"wrong","mode":"local-only"}`, "unavailable"},
+		{"native-chatgpt", 200, `{"signature":"TGG_CHATGPT_LOCAL","version":"1.8.3","mode":"cloud"}`, "unavailable"},
 		{"video-studio", 200, `{"app":"tgg-video-studio","mode":"local-static"}`, "app-shell"},
 		{"video-studio", 200, `{"app":"wrong","mode":"local-static"}`, "unavailable"},
 		{"video-studio", 302, `{"app":"tgg-video-studio","mode":"local-static"}`, "unavailable"},
@@ -67,12 +70,12 @@ func TestServiceStatusOperatorBoundary(t *testing.T) {
 		}
 		if row.want == 200 {
 			var report serviceReport
-			if json.Unmarshal(response.Body.Bytes(), &report) != nil || len(report.Services) != 4 || report.Schema != "tgg.local-service-status.v1" {
+			if json.Unmarshal(response.Body.Bytes(), &report) != nil || len(report.Services) != 5 || report.Schema != "tgg.local-service-status.v1" {
 				t.Fatal("bad receipt")
 			}
 		}
 	}
-	if len(calls) != 8 {
+	if len(calls) != 10 {
 		t.Fatal("unexpected status checks")
 	}
 }

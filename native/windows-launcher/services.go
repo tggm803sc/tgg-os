@@ -20,6 +20,7 @@ var localServices = []localService{
 	{"skydrive", "http://127.0.0.1:10052/skydrive/"},
 	{"astro", "http://127.0.0.1:42072/api/health/"},
 	{"video-studio", "http://127.0.0.1:42173/health"},
+	{"native-chatgpt", "http://127.0.0.1:8767/api/health"},
 }
 
 type serviceResult struct {
@@ -52,6 +53,16 @@ func serviceIdentity(id string, status int, body []byte) string {
 		}
 	case "skydrive":
 		if status == 200 && skyTitle.Match(body) && skyMarker.Match(body) {
+			return "app-shell"
+		}
+	case "native-chatgpt":
+		// Ignore any metadata beyond these identity fields, including storage.
+		var h struct {
+			Signature string `json:"signature"`
+			Version   string `json:"version"`
+			Mode      string `json:"mode"`
+		}
+		if status == 200 && json.Unmarshal(body, &h) == nil && h.Signature == "TGG_CHATGPT_LOCAL" && h.Version == "1.8.3" && h.Mode == "local-only" {
 			return "app-shell"
 		}
 	case "video-studio":
