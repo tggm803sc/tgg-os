@@ -27,3 +27,5 @@
 .ww-project-list li { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:.5rem; padding:.75rem; border:1px solid #48443b; border-radius:.5rem; overflow-wrap:anywhere; }
 .ww-project-list a { color:#ffe5a3; }
 .ww-project-list span { color:#b3b0ad; font-size:.82rem; }
+
+.ww-project-list .ww-app-row {align-items:flex-start;flex-wrap:wrap;gap:10px;overflow-wrap:anywhere;} .ww-app-row>div {flex:1;min-width:0;} .ww-app-row p {margin:6px 0;max-width:70ch;} .ww-app-row strong {color:#f4e0ae;}

@@ -1,14 +1,14 @@
 import {localWorkspace} from './model';
-export const serviceIds=['connect','skydrive','astro'] as const;
+export const serviceIds=['connect','skydrive','astro','video-studio'] as const;
 type ServiceId=typeof serviceIds[number];
 type Status='auth-boundary'|'app-shell'|'unavailable';
 export type ServiceReport={schema:'tgg.local-service-status.v1';checkedAt:string;services:{id:ServiceId;status:Status}[]};
 export const astroWorkDeskUrl='http://127.0.0.1:42072/?open=work-desk';
-const allowed:Record<ServiceId,readonly Status[]>={connect:['auth-boundary','unavailable'],skydrive:['app-shell','unavailable'],astro:['auth-boundary','unavailable']};
+const allowed:Record<ServiceId,readonly Status[]>={connect:['auth-boundary','unavailable'],skydrive:['app-shell','unavailable'],astro:['auth-boundary','unavailable'],'video-studio':['app-shell','unavailable']};
 export function parseServiceReport(input:unknown,now=Date.now()):ServiceReport|null{
  if(!input||typeof input!=='object'||Array.isArray(input))return null;
  const x=input as Record<string,unknown>;
- if(Object.keys(x).sort().join(',')!=='checkedAt,schema,services'||x.schema!=='tgg.local-service-status.v1'||typeof x.checkedAt!=='string'||!Array.isArray(x.services)||x.services.length!==3)return null;
+ if(Object.keys(x).sort().join(',')!=='checkedAt,schema,services'||x.schema!=='tgg.local-service-status.v1'||typeof x.checkedAt!=='string'||!Array.isArray(x.services)||![3,4].includes(x.services.length))return null;
  const when=Date.parse(x.checkedAt);
  if(!Number.isFinite(when)||when>now+1000||now-when>300000||new Date(when).toISOString()!==x.checkedAt)return null;
  const seen=new Set<ServiceId>();
@@ -16,6 +16,7 @@ export function parseServiceReport(input:unknown,now=Date.now()):ServiceReport|n
   if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).sort().join(',')!=='id,status'||!serviceIds.includes(item.id)||seen.has(item.id)||!allowed[item.id as ServiceId].includes(item.status))return null;
   seen.add(item.id);
  }
+ if(!['connect','skydrive','astro'].every(id=>seen.has(id as ServiceId)))return null;
  return x as ServiceReport;
 }
 export async function refreshLocalServices(origin:string):Promise<ServiceReport>{

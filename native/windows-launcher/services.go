@@ -19,6 +19,7 @@ var localServices = []localService{
 	{"connect", "http://127.0.0.1:10050/health"},
 	{"skydrive", "http://127.0.0.1:10052/skydrive/"},
 	{"astro", "http://127.0.0.1:42072/api/health/"},
+	{"video-studio", "http://127.0.0.1:42173/health"},
 }
 
 type serviceResult struct {
@@ -51,6 +52,14 @@ func serviceIdentity(id string, status int, body []byte) string {
 		}
 	case "skydrive":
 		if status == 200 && skyTitle.Match(body) && skyMarker.Match(body) {
+			return "app-shell"
+		}
+	case "video-studio":
+		var h struct {
+			App  string `json:"app"`
+			Mode string `json:"mode"`
+		}
+		if status == 200 && json.Unmarshal(body, &h) == nil && h.App == "tgg-video-studio" && h.Mode == "local-static" {
 			return "app-shell"
 		}
 	case "astro":

@@ -17,6 +17,7 @@ try{
  await fixture(10050,'/health',200,JSON.stringify({ok:true,service:'tgg-connect',owner:'TGG',auth_required:true}));
  await fixture(10052,'/skydrive/',200,'<title>TGG SkyDrive</title><meta name="tgg-app" content="skydrive">');
  const astro=await fixture(42072,'/api/health/',403,JSON.stringify({error:'Missing or invalid TGG local API token. Reload the TGG Studio window.',version:'1.5.0'}));
+ await fixture(42173,'/health',200,JSON.stringify({app:'tgg-video-studio',mode:'local-static'}));
  browser=await chromium.launch({headless:true});
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:3002/#windows');
@@ -26,9 +27,16 @@ try{
  await page.getByText('Local snapshot received.',{exact:false}).waitFor();
  assert.equal(await page.getByText('Local authentication boundary answered · access not verified',{exact:true}).count(),2);
  assert.equal(await page.getByText('App available · unlock not verified',{exact:true}).count(),1);
- assert.deepEqual(seen.map(x=>x.port).sort(),[10050,10052,42072].sort());
+ assert.deepEqual(seen.map(x=>x.port).sort(),[10050,10052,42072,42173].sort());
  assert.ok(seen.every(x=>x.method==='GET'&&!x.token&&!x.cookie));
  assert.equal(await page.getByRole('link',{name:'Open local Work Desk ↗'}).getAttribute('href'),'http://127.0.0.1:42072/?open=work-desk');
+ await page.getByRole('button',{name:'Apps & archives'}).click();
+ const app={schema:'tgg.local-app-library.v1',generatedAt:new Date().toISOString(),records:[{id:'video-fixture',kind:'app',title:'Video fixture',version:'',readiness:'verified',summary:'Fixture only',localAppId:'video-studio'}]};
+ await page.getByLabel('Import local app and archive catalog').setInputFiles({name:'app.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(app))});
+ await page.getByRole('link',{name:'Open verified local Video Studio ↗'}).waitFor();
+ assert.equal(await page.getByRole('link',{name:'Open verified local Video Studio ↗'}).getAttribute('href'),'http://127.0.0.1:42173/');
+ await page.getByRole('button',{name:'Tools',exact:true}).click();
+
  await new Promise(resolve=>astro.close(resolve));
  await page.getByRole('button',{name:'Refresh local service status'}).click();
  await page.getByText('Local snapshot received.',{exact:false}).waitFor();

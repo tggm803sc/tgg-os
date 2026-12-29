@@ -3,11 +3,12 @@ import { parseNativeCatalogHash, completeNativeCatalogHandoff, type NativeCatalo
 import { localWorkspace, parseReceipt, statusFor, tools, type Receipt } from '../windowsWorkspace/model';
 import './windowsWorkspace.css';
 import WorkspaceProjects from './WorkspaceProjects';
+import WorkspaceLibrary from './WorkspaceLibrary';
 import {astroWorkDeskUrl,liveServiceLabel,parseServiceReport,refreshLocalServices,type ServiceReport} from '../windowsWorkspace/liveServices';
 
 export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:()=>void}) {
   const local = localWorkspace(window.location.origin);
-  const [view,setView]=useState<'tools'|'projects'>(local?'tools':'projects');
+  const [view,setView]=useState<'tools'|'projects'|'library'>(local?'tools':'projects');
   const handoffWork=useRef<Promise<NativeCatalogReceipt>|null>(null);
   const [nativeNotice,setNativeNotice]=useState('');
   const [projectRevision,setProjectRevision]=useState(0);
@@ -98,9 +99,10 @@ export default function WindowsWorkspace({onBack,onHub}: {onBack:()=>void;onHub:
     <nav className="ww-actions ww-views" aria-label="Workspace views">
       <button type="button" className="control-secondary" aria-pressed={view==='tools'} onClick={()=>setView('tools')}>Tools</button>
       <button type="button" className="control-secondary" aria-pressed={view==='projects'} onClick={()=>setView('projects')}>Studio catalog</button>
+      {local&&<button type="button" className="control-secondary" aria-pressed={view==='library'} onClick={()=>setView('library')}>Apps &amp; archives</button>}
     </nav>
     {nativeNotice&&<p role="status" className="ww-label">{nativeNotice}</p>}
-    {view==='projects' ? <WorkspaceProjects key={projectRevision} local={local} /> : <>
+    {view==='projects' ? <WorkspaceProjects key={projectRevision} local={local} /> : view==='library' ? <><WorkspaceLibrary local={local} videoReady={Boolean(liveReport&&parseServiceReport(liveReport,now)?.services.some(s=>s.id==='video-studio'&&s.status==='app-shell'))} onRefresh={()=>void refresh()} checking={checkingLive} />{liveNotice&&<p role="status">{liveNotice}</p>}</> : <>
     <div className="ww-grid" aria-label="Windows workspace tools">
       {tools.map(tool=><article className="ww-tool" key={tool.id}>
         <span className="ww-kind">{tool.kind==='native'?'WINDOWS APPLICATION':tool.kind==='web'?'WEB WORKSPACE':'PRIVATE LOOPBACK'}</span>
