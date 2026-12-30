@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 0.0.0.0 --port 3002",
     "studio:local": "node scripts/studio-local.mjs",
-    "test:studio": "node --test scripts/studio-local.test.mjs scripts/studio-qa.test.mjs"
+    "test:studio": "node --test scripts/studio-local.test.mjs scripts/studio-qa.test.mjs scripts/studio-engineering.test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,5 +1,6 @@
 import http from 'node:http';
 import {createQaController,validateQaConfig} from './studio-qa.mjs';
+import {createEngineeringController,validateEngineeringConfig} from './studio-engineering.mjs';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,7 @@ export function validateConfig(raw) {
     }
   }
   validateQaConfig(raw.qa);
+  validateEngineeringConfig(raw.engineering);
   return raw;
 }
 async function cappedJson(response) {
@@ -69,7 +71,7 @@ export async function readConnections(cfg, request=fetch) {
   return {schema:1,checkedAt,services};
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2'};
-export function createStudioServer({config,dist,port,request=fetch,qaController=createQaController(config.qa,{dist})}) {
+export function createStudioServer({config,dist,port,request=fetch,qaController=createQaController(config.qa,{dist}),engineeringController=createEngineeringController(config.engineering,{dist})}) {
   const root=path.resolve(dist); const origin=`http://127.0.0.1:${port}`;
   let pending=null;
   return http.createServer(async (req,res)=>{
@@ -78,6 +80,18 @@ export function createStudioServer({config,dist,port,request=fetch,qaController=
     if(req.headers.host!==`127.0.0.1:${port}` || (req.headers.origin && req.headers.origin!==origin) || req.headers['sec-fetch-site']==='cross-site') return fail(403,'Local same-origin access only');
     let u;try{u=new URL(req.url,origin);}catch{return fail(400,'Bad URL');}
     if(u.origin!==origin) return fail(403,'Local same-origin access only');
+    if(u.pathname==='/studio-local/engineering.json'){
+      if(req.method!=='GET')return fail(405,'GET only');
+      res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify(engineeringController.status()));
+    }
+    if(['/studio-local/engineering/start','/studio-local/engineering/cancel'].includes(u.pathname)){
+      if(req.method!=='POST')return fail(405,'POST only');
+      if(req.headers.origin!==origin||req.headers['sec-fetch-site']!=='same-origin'||!engineeringController.authorize(req.headers['x-studio-engineering-token'])||req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0||u.search)return fail(403,'Explicit same-origin engineering check required');
+      const otherBusy=['preparing','running','stopping'].includes(qaController.status().job.status);
+      const accepted=u.pathname.endsWith('/start')?!otherBusy&&engineeringController.begin():engineeringController.cancel();
+      res.writeHead(accepted?202:409,{'Content-Type':'application/json; charset=utf-8'});return res.end(JSON.stringify(engineeringController.status()));
+    }
     if(u.pathname==='/studio-local/qa.json'){
       if(req.method!=='GET')return fail(405,'GET only');
       res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'});
@@ -86,7 +100,8 @@ export function createStudioServer({config,dist,port,request=fetch,qaController=
     if(['/studio-local/qa/start','/studio-local/qa/cancel'].includes(u.pathname)){
       if(req.method!=='POST')return fail(405,'POST only');
       if(req.headers.origin!==origin||req.headers['sec-fetch-site']!=='same-origin'||!qaController.authorize(req.headers['x-studio-qa-token'])||req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0||u.search) return fail(403,'Explicit same-origin QA action required');
-      const accepted=u.pathname.endsWith('/start')?await qaController.start():qaController.cancel();
+      const otherBusy=['running','stopping'].includes(engineeringController.status().job.status);
+      const accepted=u.pathname.endsWith('/start')?!otherBusy&&await qaController.start():qaController.cancel();
       res.writeHead(accepted?202:409,{'Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify(qaController.status()));
     }
