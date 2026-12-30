@@ -48,3 +48,9 @@ issue URL preparation, import of 26 operator records, reload persistence and
 horizontal layout. No page exceptions were reported. Physical Android acceptance
 remains pending. The main CI run is 47921976646, and the official Pages deployment
 is blocked at 47921976682 by the repository Pages configuration.
+
+### Studio Connections (local workstation)
+
+Production Headquarters → Studio connections can check already-installed services using the local, read-only companion. The public site never probes an operator's machine. Put a **device-only** schema-1 JSON config outside Git, with service records selected from `world-review`, `world-qa`, `skydrive`, `phone`, `ollama`, `desktop`, `codex`, and `cline`. HTTP records have an explicit `http://127.0.0.1:PORT/path` `url` and optional same-origin `launch`. Ollama uses `/api/tags`. The remaining three evidence records have a `checkedAt` ISO timestamp, `status` (`verified`, `configured`, or `pending`) and a brief `detail`; these are evidence, not a live-control claim. No secret, query, filesystem path, remote host, or credential belongs in the config or public repository.
+
+Run `npm run build` locally; then `npm run studio:local -- /path/to/private-device-config.json 48774`. The server binds to IPv4 loopback, validates Host and same-origin requests, exposes GET-only status, and does not start workers, touch game saves, send input, or publish to GitHub. The browser launches configured local workspaces as separate tabs. Run `npm run test:studio` to exercise the request and data boundaries.

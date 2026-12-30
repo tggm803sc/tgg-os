@@ -1,0 +1,7 @@
+.studio-connections header { margin-bottom: 1rem; }
+.studio-connections .studio-service { display:grid; gap:.6rem; align-content:start; }
+.studio-connections .studio-service h3, .studio-connections .studio-service p { margin:0; }
+.studio-connections .studio-status { color:#f3d28f; }
+.studio-connections .studio-status[data-status='reachable'], .studio-connections .studio-status[data-status='verified'] { color:#9ee6bf; }
+.studio-connections .studio-service small,.studio-connections .studio-note { color:#aabbd2; }
+.studio-connections .studio-service a { width:fit-content; }

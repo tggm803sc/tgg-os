@@ -6,6 +6,7 @@ import { gateLabels, overlaps, score, taskDetails } from './model';
 import './production.css';
 import PreviewBrowser from './PreviewBrowser';
 import PhoneSceneCheck from './PhoneSceneCheck';
+import StudioConnections from './StudioConnections';
 
 const root = 'https://github.com/tggm803sc/';
 const storageKey = 'tgg.hq.operator-registry.v1';
@@ -30,7 +31,7 @@ type Roster = {
   repositories: { name: string; visibility: string; branch: string; url: string }[];
   privateReadiness: { title: string; gates: string[] }[];
 };
-const sections = ['Executive', 'Departments', 'Task queue', 'Release queue', 'GitHub evidence', 'Deployments', 'Registry'];
+const sections = ['Executive', 'Studio connections', 'Departments', 'Task queue', 'Release queue', 'GitHub evidence', 'Deployments', 'Registry'];
 
 function loadRoster(): Roster | null {
   try {
@@ -154,6 +155,7 @@ export default function ProductionHQ({ onBack }: { onBack: () => void }) {
     </p>
     {notice && <p role="status">{notice}</p>}
     {evidence.errors.length > 0 && <details><summary>Evidence collection gaps ({evidence.errors.length})</summary><ul>{evidence.errors.map((error) => <li key={error}>{error}</li>)}</ul></details>}
+    {view === 'Studio connections' && <StudioConnections />}
     {view === 'Executive' && <>
       <PreviewBrowser />
       <PhoneSceneCheck />
