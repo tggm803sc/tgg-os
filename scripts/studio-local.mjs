@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {createQaController,validateQaConfig} from './studio-qa.mjs';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +37,7 @@ export function validateConfig(raw) {
       if (item.launch !== undefined) { const launch = localUrl(item.launch); if (new URL(launch).origin !== new URL(url).origin) throw new Error('Launch and probe must share an origin'); }
     }
   }
+  validateQaConfig(raw.qa);
   return raw;
 }
 async function cappedJson(response) {
@@ -67,16 +69,28 @@ export async function readConnections(cfg, request=fetch) {
   return {schema:1,checkedAt,services};
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2'};
-export function createStudioServer({config,dist,port,request=fetch}) {
+export function createStudioServer({config,dist,port,request=fetch,qaController=createQaController(config.qa,{dist})}) {
   const root=path.resolve(dist); const origin=`http://127.0.0.1:${port}`;
   let pending=null;
   return http.createServer(async (req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store');
     const fail=(status,msg)=>{res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8'});res.end(msg);};
     if(req.headers.host!==`127.0.0.1:${port}` || (req.headers.origin && req.headers.origin!==origin) || req.headers['sec-fetch-site']==='cross-site') return fail(403,'Local same-origin access only');
-    if(req.method!=='GET'&&req.method!=='HEAD') return fail(405,'Read-only service');
     let u;try{u=new URL(req.url,origin);}catch{return fail(400,'Bad URL');}
     if(u.origin!==origin) return fail(403,'Local same-origin access only');
+    if(u.pathname==='/studio-local/qa.json'){
+      if(req.method!=='GET')return fail(405,'GET only');
+      res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify(qaController.status()));
+    }
+    if(['/studio-local/qa/start','/studio-local/qa/cancel'].includes(u.pathname)){
+      if(req.method!=='POST')return fail(405,'POST only');
+      if(req.headers.origin!==origin||req.headers['sec-fetch-site']!=='same-origin'||!qaController.authorize(req.headers['x-studio-qa-token'])||req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0||u.search) return fail(403,'Explicit same-origin QA action required');
+      const accepted=u.pathname.endsWith('/start')?await qaController.start():qaController.cancel();
+      res.writeHead(accepted?202:409,{'Content-Type':'application/json; charset=utf-8'});
+      return res.end(JSON.stringify(qaController.status()));
+    }
+    if(req.method!=='GET'&&req.method!=='HEAD') return fail(405,'Read-only service');
     if(u.pathname==='/studio-local/status.json'){
       if(req.method!=='GET') return fail(405,'GET only');
       // Single in-flight refresh so repeated clicks never fan out service requests.

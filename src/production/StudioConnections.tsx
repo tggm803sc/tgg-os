@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import './studio-connections.css';
+import StudioQa from './StudioQa';
 
 type Service={id:string;title:string;kind:string;status:string;detail:string;checkedAt?:string;launch?:string;evidenceOnly?:boolean};
 type Packet={schema:1;checkedAt:string;services:Service[]};
@@ -14,6 +15,6 @@ export default function StudioConnections(){
   return <section className="hub-panel studio-connections" aria-labelledby="studio-connections-title">
     <header><span className="control-eyebrow">PRIVATE DEVICE WORKSPACE</span><h2 id="studio-connections-title">Studio Connections</h2><p>One place to reach existing TGG services. A responding endpoint is not a completed feature test. Desktop control and release actions remain separately approved.</p></header>
     {!local?<p role="status">Open the local TGG OS companion on your Studio computer to view its private connections. Public GitHub Pages never probe your local network.</p>:<><button type="button" className="control-secondary" onClick={()=>void check()} disabled={busy}>{busy?'Checking local services…':'Check local Studio services'}</button><p role="status">{message||(!data?'No connection checks have run yet.':`Last checked: ${new Date(data.checkedAt).toLocaleString()}`)}</p>{data&&<div className="hq-grid">{data.services.map(s=><article key={s.id} className="studio-service"><h3>{s.title}</h3><strong className="studio-status" data-status={s.status}>{labels[s.status]}</strong><p>{s.detail}</p>{s.evidenceOnly&&s.checkedAt&&<small>Evidence checked {new Date(s.checkedAt).toLocaleString()} · not a live-control check</small>}{s.launch&&safeLaunch(s.launch)&&<a className="control-secondary" href={s.launch} target="_blank" rel="noopener noreferrer">Open local service ↗</a>}</article>)}</div>}</>}
-    <p className="studio-note">No background workers, filesystem controls, desktop actions, uploads, model downloads, or GitHub changes are started by this panel.</p>
+    {local&&<StudioQa/>}<p className="studio-note">Except for an explicitly started fixed isolated QA job, no workers, filesystem controls, desktop actions, uploads, model downloads, or GitHub changes are started by this panel.</p>
   </section>;
 }

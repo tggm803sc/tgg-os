@@ -5,3 +5,4 @@
 .studio-connections .studio-status[data-status='reachable'], .studio-connections .studio-status[data-status='verified'] { color:#9ee6bf; }
 .studio-connections .studio-service small,.studio-connections .studio-note { color:#aabbd2; }
 .studio-connections .studio-service a { width:fit-content; }
+.studio-qa{margin-top:16px}.studio-qa-controls{display:flex;gap:8px;flex-wrap:wrap}.studio-qa small{display:block;margin-top:8px}
